@@ -1,0 +1,2247 @@
+<!DOCTYPE html>
+<html lang="ru" id="htmlRoot">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NEREST — Precision Fishing Toolkit для Russian Fishing 4</title>
+<meta name="description" content="Профессиональные модули и утилиты для Russian Fishing 4. Тарифы Standard, Premium, Deluxe. От 1 дня до 12 месяцев." />
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,200..900,0..100,0..1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        display: ['Fraunces', 'serif'],
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'monospace'],
+      },
+      colors: {
+        void: { 950: '#06030E', 900: '#0B0716', 800: '#120A24', 700: '#1C1136', 600: '#2A1A52', 500: '#3D2475' },
+        plum: { 50: '#FAF5FF', 100: '#F3E8FF', 200: '#E9D5FF', 300: '#D8B4FE', 400: '#C084FC', 500: '#A855F7', 600: '#9333EA', 700: '#7E22CE', 800: '#6B21A8', 900: '#581C87' },
+        neon: { 400: '#D946EF', 500: '#C026D3', 600: '#A21CAF' }
+      },
+      animation: {
+        'float': 'float 6s ease-in-out infinite',
+        'pulse-slow': 'pulse-slow 4s ease-in-out infinite',
+        'neon-pulse': 'neon-pulse 3s ease-in-out infinite',
+      },
+      keyframes: {
+        float: { '0%, 100%': { transform: 'translateY(0px)' }, '50%': { transform: 'translateY(-12px)' } },
+        'pulse-slow': { '0%, 100%': { opacity: '0.3' }, '50%': { opacity: '0.6' } },
+        'neon-pulse': {
+          '0%, 100%': { filter: 'drop-shadow(0 0 20px rgba(192, 38, 211, 0.6)) drop-shadow(0 0 40px rgba(168, 85, 247, 0.4))' },
+          '50%': { filter: 'drop-shadow(0 0 30px rgba(192, 38, 211, 0.8)) drop-shadow(0 0 60px rgba(168, 85, 247, 0.5))' }
+        }
+      }
+    }
+  }
+}
+</script>
+
+<style>
+  * { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  html { scroll-behavior: smooth; }
+  body { background: #06030E; color: #F8FAFC; font-family: 'Inter', system-ui, sans-serif; overflow-x: hidden; }
+  /* Кликабельные элементы — pointer; текстовые поля — text */
+  a, button, label, input, select, textarea, [role="button"], [data-cursor="hover"] { cursor: pointer; }
+  input[type="text"], input[type="email"], input[type="password"], textarea { cursor: text; }
+
+  /* Кастомный курсор отключён — используется системный
+  .cursor-dot, .cursor-ring, .cursor-trail { display: none !important; } */
+
+  .webgl-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .content-layer { position: relative; z-index: 2; }
+
+  .liquid-glass {
+    position: relative;
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.08) 0%, rgba(124, 58, 237, 0.04) 50%, rgba(88, 28, 135, 0.06) 100%);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(192, 132, 252, 0.12);
+    border-radius: 24px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.2), 0 20px 60px -20px rgba(168, 85, 247, 0.15);
+    overflow: hidden;
+  }
+  .liquid-glass::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(217, 70, 239, 0.12), transparent 40%); opacity: 0; transition: opacity 0.5s; pointer-events: none; }
+  .liquid-glass:hover::before { opacity: 1; }
+
+  .liquid-glass-featured {
+    position: relative;
+    background: linear-gradient(135deg, rgba(217, 70, 239, 0.15) 0%, rgba(168, 85, 247, 0.08) 50%, rgba(124, 58, 237, 0.06) 100%);
+    backdrop-filter: blur(24px) saturate(200%);
+    -webkit-backdrop-filter: blur(24px) saturate(200%);
+    border: 1px solid rgba(217, 70, 239, 0.3);
+    border-radius: 24px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 30px 90px -20px rgba(192, 38, 211, 0.4), 0 0 60px -20px rgba(217, 70, 239, 0.3);
+  }
+  .liquid-glass-featured::after { content: ''; position: absolute; inset: -1px; border-radius: 24px; padding: 1px; background: linear-gradient(135deg, rgba(217, 70, 239, 0.7), transparent 40%, rgba(192, 132, 252, 0.5) 100%); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+
+  .display-heading { font-family: 'Fraunces', serif; font-weight: 300; letter-spacing: -0.04em; line-height: 0.95; }
+  .eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 400; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(217, 70, 239, 0.8); }
+  .gradient-text { background: linear-gradient(135deg, #D946EF 0%, #E9D5FF 50%, #A78BFA 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+
+  .brand-wordmark { font-family: 'Fraunces', serif; font-weight: 200; font-size: clamp(80px, 16vw, 280px); letter-spacing: -0.05em; line-height: 0.85; background: linear-gradient(180deg, rgba(217, 70, 239, 0.15) 0%, rgba(217, 70, 239, 0.02) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; user-select: none; }
+
+  .btn-primary { position: relative; background: linear-gradient(135deg, #D946EF 0%, #A21CAF 100%); color: #FFFFFF; font-weight: 500; border: 1px solid rgba(217, 70, 239, 0.4); box-shadow: 0 8px 30px -8px rgba(217, 70, 239, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.2); transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); overflow: hidden; }
+  .btn-primary::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); transition: left 0.6s; }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 40px -8px rgba(217, 70, 239, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+  .btn-primary:hover::before { left: 100%; }
+
+  .btn-ghost { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(12px); color: #F8FAFC; border: 1px solid rgba(192, 132, 252, 0.2); transition: all 0.3s ease; }
+  .btn-ghost:hover { background: rgba(217, 70, 239, 0.08); border-color: rgba(217, 70, 239, 0.4); }
+
+  .period-pill { transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); color: rgba(248, 250, 252, 0.5); cursor: pointer; }
+  .period-pill.active { background: linear-gradient(135deg, rgba(217, 70, 239, 0.2), rgba(168, 85, 247, 0.1)); color: #F3E8FF; box-shadow: inset 0 0 0 1px rgba(217, 70, 239, 0.4), 0 0 20px -5px rgba(217, 70, 239, 0.5); }
+
+  .tier-card { transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+  .tier-card:hover { transform: translateY(-6px); }
+
+  .compare-row { border-bottom: 1px solid rgba(192, 132, 252, 0.06); transition: background 0.3s; }
+  .compare-row:hover { background: rgba(217, 70, 239, 0.04); }
+
+  .tabular { font-variant-numeric: tabular-nums; }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #06030E; }
+  ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #A21CAF, #581C87); border-radius: 4px; }
+
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-1 { transition-delay: 0.05s; }
+  .reveal-2 { transition-delay: 0.2s; }
+  .reveal-3 { transition-delay: 0.35s; }
+  .reveal-4 { transition-delay: 0.5s; }
+
+  details summary { list-style: none; cursor: pointer; }
+  details summary::-webkit-details-marker { display: none; }
+  details[open] summary .faq-icon { transform: rotate(45deg); }
+  .faq-icon { transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+
+  .grain::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 3; opacity: 0.025; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' /%3E%3C/svg%3E"); }
+
+  .orb { position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none; z-index: 1; }
+
+  .live-dot { position: relative; width: 8px; height: 8px; background: #10B981; border-radius: 50%; }
+  .live-dot::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; background: #10B981; opacity: 0.5; animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite; }
+  @keyframes ping { 75%, 100% { transform: scale(2.2); opacity: 0; } }
+
+  .marquee { overflow: hidden; mask: linear-gradient(90deg, transparent, white 10%, white 90%, transparent); -webkit-mask: linear-gradient(90deg, transparent, white 10%, white 90%, transparent); }
+  .marquee-track { display: flex; animation: marquee 40s linear infinite; gap: 4rem; }
+  @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+  .nerest-logo { filter: drop-shadow(0 0 12px rgba(217, 70, 239, 0.6)) drop-shadow(0 0 24px rgba(168, 85, 247, 0.4)); }
+  .nerest-logo-hero { filter: drop-shadow(0 0 30px rgba(217, 70, 239, 0.8)) drop-shadow(0 0 60px rgba(168, 85, 247, 0.5)) drop-shadow(0 0 100px rgba(192, 38, 211, 0.3)); animation: neon-pulse 4s ease-in-out infinite; }
+
+  .feature-img { position: relative; border-radius: 16px; overflow: hidden; background: linear-gradient(135deg, #120A24 0%, #1C1136 100%); border: 1px solid rgba(192, 132, 252, 0.12); }
+  .feature-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1); }
+  .feature-img::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(217, 70, 239, 0.2) 0%, transparent 50%, rgba(168, 85, 247, 0.15) 100%); z-index: 1; pointer-events: none; }
+  .feature-img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 60%, rgba(6, 3, 14, 0.6) 100%); z-index: 2; pointer-events: none; }
+  .feature-card:hover .feature-img img { transform: scale(1.05); }
+  .feature-img .overlay-info { position: absolute; z-index: 3; bottom: 12px; left: 12px; display: flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: rgba(243, 232, 255, 0.8); }
+  .feature-card { transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+  .feature-card:hover { transform: translateY(-4px); }
+
+  .tier-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; background: rgba(217, 70, 239, 0.08); border: 1px solid rgba(217, 70, 239, 0.2); color: #E9D5FF; }
+
+  .video-play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 4; transition: opacity 0.3s; }
+  .video-play-btn { width: 64px; height: 64px; border-radius: 50%; background: rgba(6, 3, 14, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(217, 70, 239, 0.4); display: flex; align-items: center; justify-content: center; transition: all 0.3s; cursor: pointer; }
+  .video-play-btn:hover { background: rgba(217, 70, 239, 0.2); transform: scale(1.1); box-shadow: 0 0 40px rgba(217, 70, 239, 0.6); }
+
+  /* Lang & currency switchers */
+  .switch-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(192, 132, 252, 0.15);
+    backdrop-filter: blur(12px);
+  }
+  .switch-pill button {
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    color: rgba(248, 250, 252, 0.5);
+    transition: all 0.3s;
+    background: transparent;
+    border: none;
+  }
+  .switch-pill button.active {
+    background: linear-gradient(135deg, rgba(217, 70, 239, 0.3), rgba(168, 85, 247, 0.15));
+    color: #F3E8FF;
+    box-shadow: inset 0 0 0 1px rgba(217, 70, 239, 0.4);
+  }
+  .switch-pill button:hover:not(.active) {
+    color: rgba(248, 250, 252, 0.8);
+  }
+
+  /* Referral ladder */
+  .rank-card {
+    position: relative;
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.06) 0%, rgba(124, 58, 237, 0.03) 100%);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(192, 132, 252, 0.1);
+    border-radius: 20px;
+    padding: 1.75rem;
+    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    overflow: hidden;
+  }
+  .rank-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(217, 70, 239, 0.5), transparent);
+  }
+  .rank-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(217, 70, 239, 0.3);
+    box-shadow: 0 20px 60px -20px rgba(217, 70, 239, 0.4);
+  }
+  .rank-card.highlight {
+    background: linear-gradient(135deg, rgba(217, 70, 239, 0.15) 0%, rgba(168, 85, 247, 0.08) 100%);
+    border-color: rgba(217, 70, 239, 0.4);
+    box-shadow: 0 0 60px -20px rgba(217, 70, 239, 0.4);
+  }
+  .rank-number {
+    font-family: 'Fraunces', serif;
+    font-weight: 200;
+    font-size: clamp(48px, 6vw, 80px);
+    line-height: 0.9;
+    background: linear-gradient(135deg, #D946EF 0%, #A78BFA 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.04em;
+  }
+
+  /* Bonus key tier-mapping pill */
+  .key-tier {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    background: rgba(217, 70, 239, 0.1);
+    border: 1px solid rgba(217, 70, 239, 0.2);
+    color: rgba(243, 232, 255, 0.85);
+  }
+
+  /* Referral CTA glass */
+  .referral-cta-glass {
+    position: relative;
+    background: linear-gradient(135deg, rgba(217, 70, 239, 0.12) 0%, rgba(124, 58, 237, 0.06) 50%, rgba(88, 28, 135, 0.08) 100%);
+    backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(217, 70, 239, 0.25);
+    border-radius: 28px;
+    overflow: hidden;
+  }
+  /* ============== V5 ANIMATIONS ============== */
+
+  /* Cursor trail — мини-точки за курсором */
+  .cursor-trail {
+    position: fixed;
+    width: 6px; height: 6px;
+    background: #D946EF;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    mix-blend-mode: screen;
+    transform: translate(-50%, -50%);
+    transition: opacity 0.4s;
+  }
+
+  /* Particles canvas */
+  .particles-canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  /* Scroll progress bar */
+  .scroll-progress {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #D946EF, #C084FC);
+    box-shadow: 0 0 12px rgba(217, 70, 239, 0.6);
+    z-index: 100;
+    width: 0%;
+    transition: width 0.1s linear;
+  }
+
+  /* Hero mockup column — 3D stack */
+  .hero-mockup-stage {
+    perspective: 1800px;
+    perspective-origin: 70% 50%;
+    height: 620px;
+    overflow: hidden;
+    mask: linear-gradient(180deg, transparent 0%, black 12%, black 88%, transparent 100%);
+    -webkit-mask: linear-gradient(180deg, transparent 0%, black 12%, black 88%, transparent 100%);
+  }
+  .hero-mockup-track {
+    transform: rotateY(-14deg) rotateX(4deg);
+    transform-style: preserve-3d;
+    animation: mockupScroll 32s linear infinite;
+    will-change: transform;
+  }
+  .hero-mockup-track:hover {
+    animation-play-state: paused;
+  }
+  @keyframes mockupScroll {
+    0%   { transform: rotateY(-14deg) rotateX(4deg) translateY(0); }
+    100% { transform: rotateY(-14deg) rotateX(4deg) translateY(-50%); }
+  }
+
+  /* Browser-frame mockup card */
+  .mockup-card {
+    width: 100%;
+    max-width: 560px;
+    background: linear-gradient(135deg, #120A24 0%, #1C1136 100%);
+    border-radius: 14px;
+    border: 1px solid rgba(192, 132, 252, 0.18);
+    overflow: hidden;
+    box-shadow:
+      0 30px 80px -20px rgba(192, 38, 211, 0.35),
+      0 0 60px -20px rgba(217, 70, 239, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    margin-bottom: 28px;
+    transform: translateZ(0);
+  }
+  .mockup-chrome {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    background: rgba(6, 3, 14, 0.6);
+    border-bottom: 1px solid rgba(192, 132, 252, 0.08);
+  }
+  .mockup-chrome .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .mockup-chrome .url-bar {
+    flex: 1;
+    margin-left: 12px;
+    padding: 4px 10px;
+    background: rgba(192, 132, 252, 0.06);
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: rgba(243, 232, 255, 0.5);
+    letter-spacing: 0.05em;
+  }
+  .mockup-body {
+    position: relative;
+    aspect-ratio: 16/10;
+    overflow: hidden;
+  }
+  .mockup-body img { 
+      width: 100%; 
+      height: 100%; 
+      object-fit: cover; 
+      opacity: 1; /* Убрали filter и mix-blend-mode, вернули полную непрозрачность */
+  }
+  
+  /* Нижний градиент (::after) оставляем легким, чтобы белый текст на карточках оставался читаемым, а фиолетовый (::before) убираем совсем */
+  .mockup-body::after { 
+      content: ''; 
+      position: absolute; 
+      inset: 0; 
+      background: linear-gradient(180deg, transparent 60%, rgba(6, 3, 14, 0.8) 100%); 
+      z-index: 2; 
+      pointer-events: none;
+  }
+  .mockup-overlay {
+    position: absolute;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(6, 3, 14, 0.7);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(217, 70, 239, 0.3);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: rgba(243, 232, 255, 0.9);
+    letter-spacing: 0.1em;
+  }
+  .mockup-overlay.tl { top: 14px; left: 14px; }
+  .mockup-overlay.tr { top: 14px; right: 14px; }
+  .mockup-overlay.bl { bottom: 14px; left: 14px; }
+  .mockup-overlay .blob {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #D946EF;
+    box-shadow: 0 0 8px rgba(217, 70, 239, 0.8);
+    animation: blob-pulse 2s ease-in-out infinite;
+  }
+  @keyframes blob-pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.3); }
+  }
+  .mockup-shimmer {
+    position: absolute; inset: 0;
+    z-index: 4;
+    background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.06) 50%, transparent 70%);
+    background-size: 250% 100%;
+    animation: shimmer 6s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -100% 0; }
+  }
+
+  /* Scramble letter */
+  .scramble-letter { display: inline-block; }
+
+  /* Word reveal */
+  .word-reveal { display: inline-block; }
+  .word-reveal > span {
+    display: inline-block;
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(20px);
+    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .word-reveal.visible > span {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+
+  /* 3D tilt cards */
+  .tilt-card {
+    transform-style: preserve-3d;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform;
+  }
+
+  /* Magnetic button base */
+  .magnetic { transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); will-change: transform; }
+
+  /* Spotlight on cards — следует курсору */
+  .spotlight-card {
+    position: relative;
+    overflow: hidden;
+  }
+  .spotlight-card::before {
+    content: '';
+    position: absolute;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(217, 70, 239, 0.15), transparent 70%);
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    left: var(--mouse-x, 50%);
+    top: var(--mouse-y, 50%);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .spotlight-card:hover::before { opacity: 1; }
+
+  /* Floating animation для отдельных декоративных частиц */
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+  }
+  .float-y { animation: floatY 8s ease-in-out infinite; }
+
+  /* Stat counter — tabular-nums + monospace для стабильной ширины */
+  .counter {
+    font-variant-numeric: tabular-nums;
+    display: inline-block;
+    min-width: 1ch;
+  }
+
+  /* Marquee bg behind features title */
+  .bg-marquee {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.05;
+  }
+  .bg-marquee-text {
+    display: inline-block;
+    white-space: nowrap;
+    font-family: 'Fraunces', serif;
+    font-size: 220px;
+    font-weight: 200;
+    letter-spacing: -0.05em;
+    color: #D946EF;
+    animation: bgMarquee 60s linear infinite;
+  }
+  @keyframes bgMarquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* Sparkle for pricing card highlight */
+  @keyframes sparkle {
+    0%, 100% { opacity: 0; transform: scale(0) rotate(0deg); }
+    50% { opacity: 1; transform: scale(1) rotate(180deg); }
+  }
+  .sparkle {
+    position: absolute;
+    width: 8px; height: 8px;
+    pointer-events: none;
+    background: radial-gradient(circle, #FFFFFF, transparent 70%);
+    border-radius: 50%;
+    animation: sparkle 3s ease-in-out infinite;
+  }
+
+  /* Глитч-эффект для NEREST hero (микро) */
+  @keyframes glitchTextRare {
+    0%, 96%, 100% { transform: translate(0); filter: none; }
+    97% { transform: translate(-2px, 1px); filter: hue-rotate(40deg); }
+    98% { transform: translate(2px, -1px); filter: hue-rotate(-30deg); }
+    99% { transform: translate(-1px, 0); }
+  }
+  .glitch-rare { animation: glitchTextRare 8s steps(1) infinite; }
+
+  /* Respect reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .hero-mockup-track,
+    .bg-marquee-text,
+    .mockup-shimmer,
+    .float-y,
+    .glitch-rare,
+    .sparkle {
+      animation: none !important;
+    }
+    .word-reveal > span {
+      opacity: 1; filter: none; transform: none;
+    }
+  }
+
+  /* =========== COMING SOON OVERLAY =========== */
+  .coming-soon {
+    position: relative;
+  }
+  .coming-soon::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(6, 3, 14, 0.55) 0%, rgba(6, 3, 14, 0.75) 100%);
+    backdrop-filter: blur(2px);
+    z-index: 5;
+    pointer-events: none;
+    border-radius: inherit;
+  }
+  .coming-soon > * {
+    opacity: 0.55;
+    pointer-events: none;
+    transition: opacity 0.4s;
+    user-select: none;
+  }
+  .coming-soon-badge {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+    pointer-events: none;
+    text-align: center;
+  }
+  .coming-soon-badge .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 22px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(217, 70, 239, 0.25), rgba(168, 85, 247, 0.15));
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(217, 70, 239, 0.45);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: #F3E8FF;
+    box-shadow: 0 0 40px rgba(217, 70, 239, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+  .coming-soon-badge .pill .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #D946EF;
+    box-shadow: 0 0 12px rgba(217, 70, 239, 0.9);
+    animation: cs-pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes cs-pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.4); }
+  }
+  .coming-soon-badge .label {
+    display: block;
+    margin-top: 14px;
+    font-family: 'Fraunces', serif;
+    font-weight: 200;
+    font-style: italic;
+    font-size: clamp(28px, 4vw, 48px);
+    background: linear-gradient(135deg, #D946EF 0%, #E9D5FF 50%, #A78BFA 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.02em;
+  }
+  .coming-soon-badge .sub {
+    display: block;
+    margin-top: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: rgba(243, 232, 255, 0.55);
+  }
+
+
+  /* ============== MOBILE ============== */
+  .burger-btn {
+    display: none; width: 40px; height: 40px;
+    align-items: center; justify-content: center;
+    border-radius: 10px;
+    background: rgba(217, 70, 239, 0.08);
+    border: 1px solid rgba(217, 70, 239, 0.2);
+    color: #F3E8FF; transition: all 0.3s;
+  }
+  .burger-btn:hover { background: rgba(217, 70, 239, 0.15); }
+  @media (max-width: 1023px) { .burger-btn { display: flex; } }
+
+  .mobile-drawer {
+    position: fixed; top: 0; right: 0;
+    width: 280px; height: 100dvh;
+    background: rgba(6, 3, 14, 0.97);
+    backdrop-filter: blur(30px);
+    border-left: 1px solid rgba(217, 70, 239, 0.15);
+    z-index: 200;
+    transform: translateX(100%);
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    padding: 24px;
+    display: flex; flex-direction: column; gap: 6px;
+    overflow-y: auto;
+  }
+  .mobile-drawer.open { transform: translateX(0); }
+  .mobile-drawer a {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 16px; border-radius: 12px;
+    color: rgba(248, 250, 252, 0.7);
+    font-size: 15px; font-weight: 400;
+    transition: all 0.2s; text-decoration: none;
+  }
+  .mobile-drawer a:hover { background: rgba(217, 70, 239, 0.08); color: #F3E8FF; }
+  .mobile-overlay {
+    position: fixed; inset: 0; z-index: 199;
+    background: rgba(0, 0, 0, 0.5);
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .mobile-overlay.open { opacity: 1; pointer-events: auto; }
+
+  @media (max-width: 639px) {
+    section { padding-left: 1rem !important; padding-right: 1rem !important; }
+    .py-32 { padding-top: 5rem; padding-bottom: 5rem; }
+    .py-40 { padding-top: 6rem; padding-bottom: 6rem; }
+    .tier-card { padding: 1.5rem !important; }
+    .display-heading { font-size: clamp(36px, 10vw, 80px) !important; }
+    nav { padding: 0.625rem 0.75rem !important; }
+    nav svg.nerest-logo { width: 28px; height: 28px; }
+    .compare-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -1rem; padding: 0; }
+    .compare-table-wrap > .liquid-glass { min-width: 580px; }
+    .mockup-overlay { font-size: 7px; padding: 3px 6px; }
+    .grid.md\:grid-cols-4 { grid-template-columns: repeat(2, 1fr) !important; }
+  }
+  @media (max-width: 767px) {
+    .switch-pill#currencySwitch { display: none !important; }
+    nav [title="\u0421\u043a\u043e\u0440\u043e"] { display: none !important; }
+  }
+
+</style>
+</head>
+<body class="grain">
+
+<!-- Кастомный курсор отключён -->
+<!-- Scroll progress bar -->
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<canvas class="webgl-bg" id="webglBg"></canvas>
+<div class="fixed inset-0 z-[1] pointer-events-none" style="background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(192, 38, 211, 0.08), transparent 60%);"></div>
+
+<svg width="0" height="0" style="position: absolute;">
+  <defs>
+    <symbol id="nerest-logo" viewBox="0 0 200 200">
+      <g fill="none" stroke="#D946EF" stroke-width="8" opacity="0.4">
+        <ellipse cx="100" cy="100" rx="35" ry="75" transform="rotate(45 100 100)" />
+        <ellipse cx="100" cy="100" rx="35" ry="75" transform="rotate(-45 100 100)" />
+      </g>
+      <g fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round">
+        <ellipse cx="100" cy="100" rx="35" ry="75" transform="rotate(45 100 100)" />
+        <ellipse cx="100" cy="100" rx="35" ry="75" transform="rotate(-45 100 100)" />
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="content-layer">
+
+<nav class="fixed top-0 left-0 right-0 z-50 px-6 py-4 backdrop-blur-xl" style="background: rgba(6, 3, 14, 0.6); border-bottom: 1px solid rgba(217, 70, 239, 0.08);">
+  <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+    <a href="#" class="flex items-center gap-3 group shrink-0">
+      <svg width="36" height="36" class="nerest-logo"><use href="#nerest-logo"/></svg>
+      <div class="flex flex-col">
+        <span class="font-display text-xl tracking-tight font-light leading-none">NEREST</span>
+        <span class="font-mono text-[9px] tracking-[0.3em] text-plum-400/60 mt-0.5">PRECISION FISHING TOOLKIT</span>
+      </div>
+    </a>
+    <div class="hidden lg:flex items-center gap-8 text-sm font-light">
+      <a href="#tiers" class="text-white/60 hover:text-white transition" data-i18n="nav_tariffs">Тарифы</a>
+      <a href="#features" class="text-white/60 hover:text-white transition" data-i18n="nav_features">Возможности</a>
+      <a href="#referral" class="text-white/60 hover:text-white transition inline-flex items-center gap-1.5">
+        <span data-i18n="nav_referral">Рефералы</span>
+        <span class="px-1.5 py-0.5 rounded text-[8px] font-mono tracking-widest" style="background: rgba(217, 70, 239, 0.15); border: 1px solid rgba(217, 70, 239, 0.3); color: #F3E8FF;" data-i18n="nav_soon">СКОРО</span>
+      </a>
+      <a href="#compare" class="text-white/60 hover:text-white transition" data-i18n="nav_compare">Сравнение</a>
+      <a href="#faq" class="text-white/60 hover:text-white transition" data-i18n="nav_faq">Вопросы</a>
+    </div>
+    <div class="flex items-center gap-2 md:gap-3 shrink-0">
+      <!-- LANG switcher -->
+      <div class="switch-pill" id="langSwitch">
+        <button data-lang="ru" class="active">RU</button>
+        <button data-lang="en">EN</button>
+      </div>
+      <!-- CURRENCY switcher -->
+      <div class="switch-pill hidden sm:inline-flex" id="currencySwitch">
+        <button data-currency="USD" class="active">$</button>
+        <button data-currency="EUR">€</button>
+        <button data-currency="RUB">₽</button>
+      </div>
+      <span class="hidden md:inline-flex items-center gap-1.5 text-sm text-white/40 font-light px-3 cursor-not-allowed select-none" title="Скоро">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span data-i18n="nav_account">Кабинет</span>
+        <span class="ml-1 px-1.5 py-0.5 rounded text-[8px] font-mono tracking-widest" style="background: rgba(217, 70, 239, 0.15); border: 1px solid rgba(217, 70, 239, 0.3); color: #F3E8FF;" data-i18n="nav_soon">СКОРО</span>
+      </span>
+      <a href="#tiers" class="btn-primary magnetic px-5 py-2 rounded-full text-sm hidden sm:inline-flex" data-i18n="nav_start">Начать</a>
+      <button class="burger-btn" id="burgerBtn" aria-label="Меню">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<div class="mobile-drawer" id="mobileDrawer">
+  <div class="flex items-center justify-between mb-6">
+    <div class="flex items-center gap-2">
+      <svg width="28" height="28" class="nerest-logo"><use href="#nerest-logo"/></svg>
+      <span class="font-display text-lg tracking-tight font-light">NEREST</span>
+    </div>
+    <button id="closeDrawer" class="w-8 h-8 rounded-lg flex items-center justify-center text-white/50 hover:text-white transition" style="background:rgba(255,255,255,0.05);">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <a href="#tiers" data-i18n="nav_tariffs">Тарифы</a>
+  <a href="#features" data-i18n="nav_features">Возможности</a>
+  <a href="#compare" data-i18n="nav_compare">Сравнение</a>
+  <a href="#faq" data-i18n="nav_faq">Вопросы</a>
+  <a href="#referral" class="inline-flex items-center gap-2"><span data-i18n="nav_referral">Рефералы</span><span class="px-1.5 py-0.5 rounded text-[8px] font-mono tracking-widest" style="background:rgba(217,70,239,0.15);border:1px solid rgba(217,70,239,0.3);color:#F3E8FF;">СКОРО</span></a>
+  <div class="mt-auto pt-6 border-t border-white/10">
+    <div class="switch-pill w-full justify-center mb-3" id="langSwitchMobile">
+      <button data-lang="ru" class="active flex-1 text-center">RU</button>
+      <button data-lang="en" class="flex-1 text-center">EN</button>
+    </div>
+    <div class="switch-pill w-full justify-center mb-4" id="currencySwitchMobile">
+      <button data-currency="USD" class="active flex-1 text-center">$</button>
+      <button data-currency="EUR" class="flex-1 text-center">€</button>
+      <button data-currency="RUB" class="flex-1 text-center">₽</button>
+    </div>
+    <a href="#tiers" class="btn-primary px-5 py-3 rounded-full text-sm w-full text-center block" data-i18n="nav_start">Начать</a>
+  </div>
+</div>
+
+<section class="relative min-h-screen flex items-center overflow-hidden pt-20">
+  <div class="orb" style="width: 700px; height: 700px; background: rgba(217, 70, 239, 0.2); top: 10%; left: -10%;" data-parallax="0.15"></div>
+  <div class="orb" style="width: 500px; height: 500px; background: rgba(124, 58, 237, 0.2); bottom: 0%; right: -5%;" data-parallax="0.25"></div>
+  <div class="orb" style="width: 400px; height: 400px; background: rgba(192, 132, 252, 0.15); top: 40%; left: 50%;" data-parallax="0.1"></div>
+
+  <!-- Particles canvas — реагирует на курсор -->
+  <canvas class="particles-canvas" id="particlesCanvas"></canvas>
+
+  <div class="relative z-10 max-w-7xl mx-auto px-8 py-24 grid lg:grid-cols-12 gap-12 items-center w-full">
+
+    <!-- LEFT: text -->
+    <div class="lg:col-span-6 text-center lg:text-left">
+
+      <div class="reveal reveal-1 mb-10 flex justify-center lg:justify-start">
+        <svg width="110" height="110" class="nerest-logo-hero"><use href="#nerest-logo"/></svg>
+      </div>
+
+      <div class="reveal reveal-2 mb-6 flex items-center justify-center lg:justify-start gap-4">
+        <span class="eyebrow">/ Precision Fishing Toolkit</span>
+        <span class="flex items-center gap-2 text-xs font-mono text-plum-300">v3.4.1</span>
+      </div>
+
+      <h1 class="display-heading text-[clamp(56px,9vw,140px)] mb-6 glitch-rare">
+        <span class="font-light scramble" data-text="NEREST">NEREST</span>
+      </h1>
+
+      <p class="font-display italic text-[clamp(22px,3vw,38px)] font-extralight gradient-text mb-8 word-reveal" data-text="Точность вместо удачи.">
+        <span>Точность</span> <span>вместо</span> <span>удачи.</span>
+      </p>
+
+      <p class="text-base md:text-lg text-white/60 font-light max-w-xl mx-auto lg:mx-0 leading-relaxed mb-10">
+        Профессиональный программный комплекс для Russian Fishing 4.
+        Превращаем каждый заброс в осознанное действие, а не в надежду на случай.
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 reveal reveal-4">
+        <a href="#tiers" class="btn-primary magnetic magnetic px-8 py-4 rounded-full text-base inline-flex items-center gap-2" data-cursor="hover">
+          Выбрать тариф
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a href="#features" class="btn-ghost magnetic magnetic px-8 py-4 rounded-full text-base" data-cursor="hover">Смотреть возможности</a>
+      </div>
+
+      <div class="mt-16 flex flex-wrap items-center justify-center lg:justify-start gap-8 text-xs font-mono tracking-wider text-white/40 reveal">
+        <div class="flex items-center gap-2">
+          <span class="live-dot"></span>
+          <span class="text-white/90 font-bold">LIVE</span>
+        </div>
+        <div>В онлайне: <span id="online-counter" class="tabular text-plum-200 font-bold text-sm counter" data-target="247">0</span></div>
+        
+      </div>
+    </div>
+
+    <!-- RIGHT: 3D angled mockup stage -->
+    <div class="lg:col-span-6 hidden lg:block">
+      <div class="hero-mockup-stage">
+        <div class="hero-mockup-track" id="mockupTrack">
+          <!-- 3 макапа дублируются для бесшовного зацикливания -->
+
+          <div class="mockup-card">
+            <div class="mockup-chrome">
+              <span class="dot" style="background: #FF5F57;"></span>
+              <span class="dot" style="background: #FEBC2E;"></span>
+              <span class="dot" style="background: #28C840;"></span>
+              <div class="url-bar">https://t.me/RussianFishing4ShopBot</div>
+            </div>
+            <div class="mockup-body">
+              <img src="https://i.imgur.com/v4A4nR4.png" alt="Vision Overlay" loading="lazy" />
+              <div class="mockup-overlay tl"><span class="blob"></span></div>
+              <div class="mockup-overlay tr"></div>
+              <div class="mockup-overlay bl"><span class="blob"></span>НЕЛОМАЕМЫЕ СНАСТИ</div>
+              <div class="mockup-shimmer"></div>
+            </div>
+          </div>
+
+          <div class="mockup-card">
+            <div class="mockup-chrome">
+              <span class="dot" style="background: #FF5F57;"></span>
+              <span class="dot" style="background: #FEBC2E;"></span>
+              <span class="dot" style="background: #28C840;"></span>
+              <div class="url-bar">https://t.me/RussianFishing4ShopBot</div>
+            </div>
+            <div class="mockup-body">
+              <img src="https://i.imgur.com/bpRDlsm.png" alt="Deep Telemetry" loading="lazy" />
+              <div class="mockup-overlay tl"><span class="blob"></span> </div>
+              
+              <div class="mockup-overlay bl">МОМЕНТАЛЬНОЕ ВЫВАЖИВАНИЕ</div>
+              <div class="mockup-shimmer"></div>
+            </div>
+          </div>
+
+          <div class="mockup-card">
+            <div class="mockup-chrome">
+              <span class="dot" style="background: #FF5F57;"></span>
+              <span class="dot" style="background: #FEBC2E;"></span>
+              <span class="dot" style="background: #28C840;"></span>
+              <div class="url-bar">https://t.me/RussianFishing4ShopBot</div>
+            </div>
+            <div class="mockup-body">
+              <img src="https://i.imgur.com/g5vyUJ1.png" alt="Spatial Routing" loading="lazy" />
+              <div class="mockup-overlay tl"><span class="blob"></span></div>
+              <div class="mockup-overlay tr"></div>
+              <div class="mockup-overlay bl">ТЕЛЕПОРТ</div>
+              <div class="mockup-shimmer"></div>
+            </div>
+          </div>
+
+          <!-- Дубликат для бесшовности -->
+          <div class="mockup-card">
+            <div class="mockup-chrome">
+              <span class="dot" style="background: #FF5F57;"></span>
+              <span class="dot" style="background: #FEBC2E;"></span>
+              <span class="dot" style="background: #28C840;"></span>
+              <div class="url-bar">https://t.me/RussianFishing4ShopBot</div>
+            </div>
+            <div class="mockup-body">
+              <img src="https://i.imgur.com/v4A4nR4.png" alt="Vision Overlay" loading="lazy" />
+              <div class="mockup-overlay tl"><span class="blob"></span></div>
+              <div class="mockup-overlay tr"></div>
+              <div class="mockup-overlay bl"><span class="blob"></span> ТАЙМИНГ · 0.08 С</div>
+              <div class="mockup-shimmer"></div>
+            </div>
+          </div>
+
+          <div class="mockup-card">
+            <div class="mockup-chrome">
+              <span class="dot" style="background: #FF5F57;"></span>
+              <span class="dot" style="background: #FEBC2E;"></span>
+              <span class="dot" style="background: #28C840;"></span>
+              <div class="url-bar">https://t.me/RussianFishing4ShopBot</div>
+            </div>
+            <div class="mockup-body">
+              <img src="https://i.imgur.com/bpRDlsm.png" alt="Deep Telemetry" loading="lazy" />
+              <div class="mockup-overlay tl"><span class="blob"></span> ТЕЛЕМЕТРИЯ</div>
+              <div class="mockup-overlay tr">DEPTH · 8.2 M</div>
+              <div class="mockup-overlay bl">МОМЕНТАЛЬНОЕ ВЫВАЖИВАНИЕ</div>
+              <div class="mockup-shimmer"></div>
+            </div>
+          </div>
+
+          <div class="mockup-card">
+            <div class="mockup-chrome">
+              <span class="dot" style="background: #FF5F57;"></span>
+              <span class="dot" style="background: #FEBC2E;"></span>
+              <span class="dot" style="background: #28C840;"></span>
+              <div class="url-bar">https://t.me/RussianFishing4ShopBot</div>
+            </div>
+            <div class="mockup-body">
+              <img src="https://i.imgur.com/g5vyUJ1.png" alt="Spatial Routing" loading="lazy" />
+              <div class="mockup-overlay tl"><span class="blob"></span> СИНХРОНИЗАЦИЯ · 3 ТОЧКИ</div>
+              <div class="mockup-overlay tr"></div>
+              <div class="mockup-overlay bl">ТЕЛЕПОРТ</div>
+              <div class="mockup-shimmer"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-pulse-slow">
+    <div class="flex flex-col items-center gap-2 text-white/30">
+      <span class="text-[10px] font-mono tracking-widest">ПРОКРУТИ ВНИЗ</span>
+      <svg width="12" height="20" viewBox="0 0 12 20" fill="none"><path d="M6 0V18M6 18L1 13M6 18L11 13" stroke="currentColor" stroke-width="1"/></svg>
+    </div>
+  </div>
+</section>
+
+<section class="relative py-10 border-y" style="border-color: rgba(217, 70, 239, 0.08); background: rgba(11, 7, 22, 0.5); backdrop-filter: blur(12px);">
+  <div class="max-w-7xl mx-auto px-8 mb-4 flex items-center justify-between flex-wrap gap-4">
+    <span class="eyebrow">/ совместимость</span>
+    <span class="text-xs font-mono text-white/40">Поддержка актуальных версий игры с задержкой до 6 часов</span>
+  </div>
+  <div class="marquee">
+    <div class="marquee-track">
+      <div class="flex items-center gap-16 shrink-0 px-8">
+        <span class="font-display text-2xl text-white/30">Russian Fishing 4</span>
+        <span class="text-neon-400/40">●</span>
+        <span class="font-mono text-sm text-white/40">Windows 10 / 11</span>
+        <span class="text-neon-400/40">●</span>
+        <span class="font-mono text-sm text-white/40">Steam · Launcher</span>
+        <span class="text-neon-400/40">●</span>
+        <span class="font-mono text-sm text-white/40">x64 архитектура</span>
+      </div>
+      <div class="flex items-center gap-16 shrink-0 px-8">
+        <span class="font-display text-2xl text-white/30">Russian Fishing 4</span>
+        <span class="text-neon-400/40">●</span>
+        <span class="font-mono text-sm text-white/40">Windows 10 / 11</span>
+        <span class="text-neon-400/40">●</span>
+        <span class="font-mono text-sm text-white/40">Steam · Launcher</span>
+        <span class="text-neon-400/40">●</span>
+        <span class="font-mono text-sm text-white/40">x64 архитектура</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tiers" class="relative py-32 px-8">
+  <div class="max-w-7xl mx-auto">
+    <div class="text-center mb-16">
+      <div class="eyebrow mb-6 reveal">/ тарифы</div>
+      <h2 class="display-heading text-[clamp(40px,6vw,80px)] mb-6 reveal reveal-1">Три подписки. <span class="italic font-extralight gradient-text">Один результат.</span></h2>
+      <p class="text-lg text-white/50 font-light max-w-2xl mx-auto reveal reveal-2">Тарифы имеют накопительную систему: каждая старшая подписка включает в себя возможности всех младших.</p>
+    </div>
+
+    <div class="reveal reveal-3 mb-16 max-w-5xl mx-auto">
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] font-mono tracking-widest text-white/40 uppercase mr-2">Триал:</span>
+          <div class="inline-flex items-center gap-1 p-1 rounded-full liquid-glass" style="border-radius: 999px;">
+            <button data-period="d1" class="period-pill px-4 py-2 rounded-full text-xs font-light" data-cursor="hover">1 день</button>
+            <button data-period="d3" class="period-pill px-4 py-2 rounded-full text-xs font-light" data-cursor="hover">3 дня</button>
+            <button data-period="d7" class="period-pill px-4 py-2 rounded-full text-xs font-light" data-cursor="hover">7 дней</button>
+            <button data-period="d14" class="period-pill px-4 py-2 rounded-full text-xs font-light" data-cursor="hover">14 дней</button>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] font-mono tracking-widest text-white/40 uppercase mr-2">Подписка:</span>
+          <div class="inline-flex items-center gap-1 p-1 rounded-full liquid-glass" style="border-radius: 999px;">
+            <button data-period="m1" class="period-pill active px-4 py-2 rounded-full text-xs font-light" data-cursor="hover">1 мес</button>
+            <button data-period="m6" class="period-pill px-4 py-2 rounded-full text-xs font-light" data-cursor="hover">6 мес <span class="text-neon-400 ml-1">−15%</span></button>
+            <button data-period="m12" class="period-pill px-4 py-2 rounded-full text-xs font-light" data-cursor="hover">12 мес <span class="text-neon-400 ml-1">−25%</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+
+      <div class="tier-card tilt-card spotlight-card liquid-glass p-10 flex flex-col reveal reveal-1">
+        <div class="mb-6">
+          <div class="tier-chip mb-4">Тариф · 01</div>
+          <h3 class="font-display text-3xl mb-1">Standard</h3>
+          <p class="text-sm text-plum-300/80 font-light italic">Неломаемые снасти</p>
+        </div>
+        <div class="mb-8">
+          <div class="flex items-baseline gap-2">
+            <span class="font-display text-6xl tabular" data-price="standard">$15</span>
+            <span class="text-white/40 text-sm font-mono" data-suffix="standard">/ мес</span>
+          </div>
+          <div class="text-xs text-white/40 mt-2 font-mono" data-billed="standard">оплата ежемесячно</div>
+        </div>
+        <ul class="space-y-5 mb-10 flex-1">
+          <li class="flex items-start gap-3 text-sm font-light">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#D946EF" stroke-width="2.5" class="mt-1 shrink-0"><polyline points="20 6 9 17 4 12"/></svg>
+            <div>
+              <div class="text-white/90 font-medium mb-1">Снаятие нагрузки с снасти</div>
+              <div class="text-white/50 text-xs leading-relaxed">Исключает износ и поломку оборудования.</div>
+            </div>
+          </li>
+          <li class="flex items-start gap-3 text-sm font-light">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#D946EF" stroke-width="2.5" class="mt-1 shrink-0"><polyline points="20 6 9 17 4 12"/></svg>
+            <div>
+              <div class="text-white/90 font-medium mb-1">Игнорирование переменных среды</div>
+              <div class="text-white/50 text-xs leading-relaxed">Отключение влияния погодных условий (ветра, течения) для комфортной ловли.</div>
+            </div>
+          </li>
+        </ul>
+        <button class="btn-ghost magnetic py-3 rounded-full text-sm checkout-btn" data-tier="standard" data-cursor="hover">Подключить Standard</button>
+      </div>
+
+      <div class="tier-card tilt-card spotlight-card liquid-glass-featured p-10 flex flex-col relative lg:scale-105 reveal reveal-2">
+        <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full" style="background: linear-gradient(135deg, #D946EF, #A21CAF);">
+          <span class="text-[10px] font-mono tracking-widest text-white font-semibold">ПОПУЛЯРНЫЙ ВЫБОР</span>
+        </div>
+        <div class="mb-6">
+          <div class="tier-chip mb-4" style="background: rgba(217, 70, 239, 0.15); border-color: rgba(217, 70, 239, 0.4); color: #F3E8FF;">Тариф · 02</div>
+          <h3 class="font-display text-3xl mb-1">Premium</h3>
+          <p class="text-sm text-plum-300/80 font-light italic">Вижен</p>
+        </div>
+        <div class="mb-8">
+          <div class="flex items-baseline gap-2">
+            <span class="font-display text-6xl tabular" data-price="premium">$29</span>
+            <span class="text-white/50 text-sm font-mono" data-suffix="premium">/ мес</span>
+          </div>
+          <div class="text-xs text-white/40 mt-2 font-mono" data-billed="premium">оплата ежемесячно</div>
+        </div>
+        <ul class="space-y-4 mb-10 flex-1">
+          <li class="pb-3 border-b border-white/10 mb-3">
+            <div class="text-plum-300 text-xs font-mono font-bold tracking-wide">+ Включает все функции Standard</div>
+          </li>
+          <li class="flex items-start gap-3 text-sm font-light">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#D946EF" stroke-width="2.5" class="mt-1 shrink-0"><polyline points="20 6 9 17 4 12"/></svg>
+            <div>
+              <div class="text-white/95 font-medium mb-1">Подробная информация что на крючке (Вижн)</div>
+              <div class="text-white/55 text-xs leading-relaxed">Позволяет видеть редкость, вес, вид рыбы когда она еще в воде.</div>
+            </div>
+          </li>
+          <li class="flex items-start gap-3 text-sm font-light">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#D946EF" stroke-width="2.5" class="mt-1 shrink-0"><polyline points="20 6 9 17 4 12"/></svg>
+            <div>
+              <div class="text-white/95 font-medium mb-1">Звуковое сопровождение при поклевке</div>
+              <div class="text-white/55 text-xs leading-relaxed">Настраиваемые звуковые триггеры на новые серверные события.</div>
+            </div>
+          </li>
+          <li class="flex items-start gap-3 text-sm font-light">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#D946EF" stroke-width="2.5" class="mt-1 shrink-0"><polyline points="20 6 9 17 4 12"/></svg>
+            <div>
+              <div class="text-white/95 font-medium mb-1">Детектор идеального тайминга</div>
+              <div class="text-white/55 text-xs leading-relaxed">Индикатор оптимального момента для совершения подсечки.</div>
+            </div>
+          </li>
+          <li class="flex items-start gap-3 text-sm font-light">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#D946EF" stroke-width="2.5" class="mt-1 shrink-0"><polyline points="20 6 9 17 4 12"/></svg>
+            <div>
+              <div class="text-white/95 font-medium mb-1">Парсер данных об объекте</div>
+              <div class="text-white/55 text-xs leading-relaxed">Вывод точных метрик цели до физического взаимодействия: масса, редкость.</div>
+            </div>
+          </li>
+        </ul>
+        <button class="btn-primary magnetic py-3 rounded-full text-sm checkout-btn" data-tier="premium" data-cursor="hover">Подключить Premium</button>
+      </div>
+
+      <div class="tier-card tilt-card spotlight-card liquid-glass p-10 flex flex-col reveal reveal-3">
+        <div class="mb-6">
+          <div class="tier-chip mb-4">Тариф · 03</div>
+          <h3 class="font-display text-3xl mb-1">Deluxe</h3>
+          <p class="text-sm text-plum-300/80 font-light italic">Телепорт + Дистанционная продажа</p>
+        </div>
+        <div class="mb-8">
+          <div class="flex items-baseline gap-2">
+            <span class="font-display text-6xl tabular" data-price="deluxe">$59</span>
+            <span class="text-white/40 text-sm font-mono" data-suffix="deluxe">/ мес</span>
+          </div>
+          <div class="text-xs text-white/40 mt-2 font-mono" data-billed="deluxe">оплата ежемесячно</div>
+        </div>
+        <ul class="space-y-4 mb-10 flex-1">
+          <li class="pb-3 border-b border-white/10 mb-3">
+            <div class="text-plum-300 text-xs font-mono font-bold tracking-wide">+ Включает функции Standard и Premium</div>
+          </li>
+          <li class="flex items-start gap-3 text-sm font-light">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#D946EF" stroke-width="2.5" class="mt-1 shrink-0"><polyline points="20 6 9 17 4 12"/></svg>
+            <div>
+              <div class="text-white/90 font-medium mb-1">Телепорт</div>
+              <div class="text-white/50 text-xs leading-relaxed">Мгновенный переход (телепорт) для работы с несколькими точками одновременно.</div>
+            </div>
+          </li>
+          <li class="flex items-start gap-3 text-sm font-light">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#D946EF" stroke-width="2.5" class="mt-1 shrink-0"><polyline points="20 6 9 17 4 12"/></svg>
+            <div>
+              <div class="text-white/90 font-medium mb-1">Спидхак</div>
+              <div class="text-white/50 text-xs leading-relaxed">Изменение скорости перемещения (спидхак) персонажа.</div>
+            </div>
+          </li>
+        </ul>
+        <button class="btn-ghost magnetic py-3 rounded-full text-sm checkout-btn" data-tier="deluxe" data-cursor="hover">Подключить Deluxe</button>
+      </div>
+    </div>
+
+    <p class="text-center text-xs text-white/30 font-mono mt-10">все цены в USD · оплата картой, СБП, криптовалютой · отмена в один клик</p>
+  </div>
+  
+</section>
+
+<section class="relative py-24 px-8 overflow-hidden">
+  <div class="max-w-7xl mx-auto text-center">
+    <div class="brand-wordmark reveal" style="font-style: italic;">NEREST</div>
+    <p class="font-mono text-xs tracking-[0.4em] text-plum-300/40 mt-6 uppercase reveal reveal-1">Precision · Control · Advantage</p>
+  </div>
+</section>
+
+<section id="features" class="relative py-32 px-8">
+  <div class="max-w-7xl mx-auto">
+
+    <div class="mb-20 max-w-3xl">
+      <div class="eyebrow mb-6 reveal">/ возможности по тарифам</div>
+      <h2 class="display-heading text-[clamp(40px,6vw,80px)] mb-6 reveal reveal-1">Как это <span class="italic font-extralight gradient-text">выглядит в работе.</span></h2>
+      <p class="text-lg text-white/50 font-light reveal reveal-2">Каждая возможность — это часть тарифа. </p>
+    </div>
+
+    <div class="mb-32">
+      <div class="flex items-center gap-4 mb-10 reveal">
+        <div class="tier-chip">Тариф · Standard</div>
+        <div class="h-px flex-1 bg-gradient-to-r from-plum-400/30 to-transparent"></div>
+        <h3 class="font-display text-2xl text-plum-200 font-light">Неломаемые снасти</h3>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <article class="feature-card liquid-glass overflow-hidden reveal reveal-1">
+          <div class="feature-img aspect-[16/10]" style="border-radius: 0;">
+            <img src="https://i.imgur.com/4BThbIB.jpeg" alt="Снаятие нагрузки с снасти" loading="lazy" />
+            <div class="overlay-info"><span class="live-dot" style="width: 6px; height: 6px;"></span><span>МОДЕЛЬ · СТАБИЛЬНА</span></div>
+          </div>
+          <div class="p-8">
+            <div class="font-mono text-[10px] text-plum-300/60 tracking-widest mb-3">F.01 / ОПТИМИЗАЦИЯ</div>
+            <h4 class="font-display text-2xl mb-3">Снаятие нагрузки с снасти</h4>
+            <p class="text-sm text-white/60 font-light leading-relaxed">Программная компенсация предельных нагрузок на элементы симуляции. Полностью исключает износ и поломку оборудования в любых сценариях использования.</p>
+          </div>
+        </article>
+
+        <article class="feature-card liquid-glass overflow-hidden reveal reveal-2">
+          <div class="feature-img aspect-[16/10]" style="border-radius: 0;">
+            <img src="https://i.imgur.com/dWgxyO0.jpeg" alt="Игнорирование переменных среды" loading="lazy" />
+            <div class="overlay-info"><span class="live-dot" style="width: 6px; height: 6px;"></span><span>ПЕРЕМЕННЫЕ · ИГНОР</span></div>
+          </div>
+          <div class="p-8">
+            <div class="font-mono text-[10px] text-plum-300/60 tracking-widest mb-3">F.02 / СРЕДА</div>
+            <h4 class="font-display text-2xl mb-3">Игнорирование переменных среды</h4>
+            <p class="text-sm text-white/60 font-light leading-relaxed">Отключение влияния погодных условий и гидродинамики — ветра, течения, давления. Стабильная работа скриптов даже в самых сложных зонах симулятора.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <div class="mb-32">
+      <div class="flex items-center gap-4 mb-10 reveal">
+        <div class="tier-chip" style="background: rgba(217, 70, 239, 0.15); border-color: rgba(217, 70, 239, 0.4); color: #F3E8FF;">Тариф · Premium</div>
+        <div class="h-px flex-1 bg-gradient-to-r from-neon-400/30 to-transparent"></div>
+        <h3 class="font-display text-2xl text-plum-200 font-light">Вижен</h3>
+      </div>
+
+      
+      <div class="grid md:grid-cols-2 gap-6">
+        <article class="feature-card liquid-glass overflow-hidden reveal reveal-1">
+          <div class="feature-img aspect-[16/9]" style="border-radius: 0;">
+            <img src="https://i.imgur.com/QWxfQCR.jpeg" alt="Парсер данных" loading="lazy" />
+            <div class="overlay-info"><span class="live-dot" style="width: 6px; height: 6px;"></span><span>МЕТРИКИ · 12,4 КГ · РЕДКИЙ · 42 М</span></div>
+          </div>
+          <div class="p-8">
+            <div class="font-mono text-[10px] text-plum-300/60 tracking-widest mb-3">F.06 / ПАРСЕР</div>
+            <h4 class="font-display text-2xl mb-3">Парсер данных об объекте</h4>
+            <p class="text-sm text-white/60 font-light leading-relaxed">Вывод точных метрик цели до физического взаимодействия — расчёт массы, класса редкости и дистанции до объекта. Принимай решение, не тратя ресурс на проверку.</p>
+          </div>
+        </article>
+
+        <article class="feature-card liquid-glass overflow-hidden flex flex-col reveal reveal-2">
+          <div class="p-8 flex-1 flex flex-col justify-center">
+            <div class="font-mono text-[10px] text-neon-400/80 tracking-widest mb-3">ПРЕИМУЩЕСТВО PREMIUM</div>
+            <h4 class="font-display text-3xl mb-4 gradient-text">4 функции<br/>в одном тарифе</h4>
+            <p class="text-sm text-white/55 font-light leading-relaxed mb-6">Вижен даёт информационное преимущество в любой ситуации. Вижн + Звук + Тайминг + Парсер работают как единый аналитический комплекс.</p>
+            <a href="#tiers" class="btn-primary magnetic px-6 py-3 rounded-full text-sm inline-flex items-center justify-center gap-2 self-start checkout-btn" data-tier="premium" data-cursor="hover">
+              Получить Premium
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <div class="mb-16">
+      <div class="flex items-center gap-4 mb-10 reveal">
+        <div class="tier-chip">Тариф · Deluxe</div>
+        <div class="h-px flex-1 bg-gradient-to-r from-plum-400/30 to-transparent"></div>
+        <h3 class="font-display text-2xl text-plum-200 font-light">Телепорт + Дистанционная продажа</h3>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <article class="feature-card liquid-glass overflow-hidden reveal reveal-1">
+          <div class="feature-img aspect-[16/10]" style="border-radius: 0;">
+            <video src="2.mp4" autoplay muted loop playsinline preload="auto"
+                   style="width:100%;height:100%;object-fit:cover;"></video>
+            <div class="overlay-info"><span class="live-dot" style="width: 6px; height: 6px;"></span><span>СИНХРОНИЗАЦИЯ · 3 ТОЧКИ</span></div>
+          </div>
+          <div class="p-8">
+            <div class="font-mono text-[10px] text-plum-300/60 tracking-widest mb-3">F.07 / МГНОВЕННЫЙ ПЕРЕХОД</div>
+            <h4 class="font-display text-2xl mb-3">Телопорт</h4>
+            <p class="text-sm text-white/60 font-light leading-relaxed">Лови на нескольких точках одновременно благодаря записи точек и перемещении между ними</p>
+          </div>
+        </article>
+      <!-- Новая карточка: Удаленные магазины -->
+        <article class="feature-card liquid-glass overflow-hidden reveal reveal-3">
+          <div class="feature-img aspect-[16/10]" style="border-radius: 0;">
+            <!-- Ссылку на картинку замените на свою -->
+            <img src="https://i.imgur.com/ahb8fDo.jpeg" alt="Удаленный доступ к магазинам" loading="lazy" />
+            <div class="overlay-info">
+              <span class="live-dot" style="width: 6px; height: 6px;"></span>
+              <span>МАГАЗИНЫ · ОНЛАЙН</span>
+            </div>
+          </div>
+          <div class="p-8">
+            <div class="font-mono text-[10px] text-plum-300/60 tracking-widest mb-3">F.09 / ИНТЕРФЕЙС</div>
+            <h4 class="font-display text-2xl mb-3">Удалённый доступ к магазинам</h4>
+            <p class="text-sm text-white/60 font-light leading-relaxed">
+              Покупка снастей, наживок, провизии и доступ к кафе из любой точки водоема без необходимости возвращаться на базу. Не теряйте время на пробежки и сохраняйте активную точку лова.
+            </p>
+          </div>
+        </article>
+        
+    </div>
+
+  </div>
+</section>
+
+<section id="compare" class="relative py-32 px-8">
+  <div class="max-w-6xl mx-auto">
+    <div class="text-center mb-16">
+      <div class="eyebrow mb-6 reveal">/ детальное сравнение</div>
+      <h2 class="display-heading text-[clamp(36px,5vw,64px)] mb-4 reveal reveal-1">Что входит <span class="italic font-extralight gradient-text">в каждый тариф.</span></h2>
+    </div>
+
+    <div class="liquid-glass overflow-hidden reveal">
+      <div class="grid grid-cols-12 gap-4 px-8 py-6 border-b" style="border-color: rgba(217, 70, 239, 0.1); background: rgba(168, 85, 247, 0.04);">
+        <div class="col-span-6 text-xs font-mono tracking-widest text-white/40 uppercase">Возможность</div>
+        <div class="col-span-2 text-center text-xs font-mono tracking-widest text-white/40 uppercase">Standard</div>
+        <div class="col-span-2 text-center text-xs font-mono tracking-widest uppercase" style="color: #D946EF;">Premium</div>
+        <div class="col-span-2 text-center text-xs font-mono tracking-widest text-white/40 uppercase">Deluxe</div>
+      </div>
+
+      <div class="px-8 py-3" style="background: rgba(192, 132, 252, 0.04); border-bottom: 1px solid rgba(192, 132, 252, 0.06);"><span class="text-xs font-mono tracking-widest uppercase" style="color: rgba(232, 213, 255, 0.6);">Неломаемые снасти</span></div>
+      <div class="compare-row grid grid-cols-12 gap-4 px-8 py-5 items-center"><div class="col-span-6 text-sm font-light">Снаятие нагрузки с снасти</div><div class="col-span-2 text-center"><span class="text-plum-300">●</span></div><div class="col-span-2 text-center"><span class="text-plum-300">●</span></div><div class="col-span-2 text-center"><span class="text-plum-300">●</span></div></div>
+      <div class="compare-row grid grid-cols-12 gap-4 px-8 py-5 items-center"><div class="col-span-6 text-sm font-light">Игнорирование переменных среды</div><div class="col-span-2 text-center"><span class="text-plum-300">●</span></div><div class="col-span-2 text-center"><span class="text-plum-300">●</span></div><div class="col-span-2 text-center"><span class="text-plum-300">●</span></div></div>
+
+      <div class="px-8 py-3" style="background: rgba(192, 132, 252, 0.04); border-bottom: 1px solid rgba(192, 132, 252, 0.06); border-top: 1px solid rgba(192, 132, 252, 0.1);"><span class="text-xs font-mono tracking-widest uppercase" style="color: rgba(232, 213, 255, 0.6);">Вижен</span></div>
+      <div class="compare-row grid grid-cols-12 gap-4 px-8 py-5 items-center"><div class="col-span-6 text-sm font-light">Аналитика в реальном времени (Вижн)</div><div class="col-span-2 text-center text-white/20">—</div><div class="col-span-2 text-center"><span class="text-neon-400">●</span></div><div class="col-span-2 text-center"><span class="text-plum-300">●</span></div></div>
+      <div class="compare-row grid grid-cols-12 gap-4 px-8 py-5 items-center"><div class="col-span-6 text-sm font-light">Звуковое сопровождение при поклевке</div><div class="col-span-2 text-center text-white/20">—</div><div class="col-span-2 text-center"><span class="text-neon-400">●</span></div><div class="col-span-2 text-center"><span class="text-plum-300">●</span></div></div>
+      <div class="compare-row grid grid-cols-12 gap-4 px-8 py-5 items-center"><div class="col-span-6 text-sm font-light">Детектор идеального тайминга</div><div class="col-span-2 text-center text-white/20">—</div><div class="col-span-2 text-center"><span class="text-neon-400">●</span></div><div class="col-span-2 text-center"><span class="text-plum-300">●</span></div></div>
+      <div class="compare-row grid grid-cols-12 gap-4 px-8 py-5 items-center"><div class="col-span-6 text-sm font-light">Парсер данных об объекте</div><div class="col-span-2 text-center text-white/20">—</div><div class="col-span-2 text-center"><span class="text-neon-400">●</span></div><div class="col-span-2 text-center"><span class="text-plum-300">●</span></div></div>
+
+      <div class="px-8 py-3" style="background: rgba(192, 132, 252, 0.04); border-bottom: 1px solid rgba(192, 132, 252, 0.06); border-top: 1px solid rgba(192, 132, 252, 0.1);"><span class="text-xs font-mono tracking-widest uppercase" style="color: rgba(232, 213, 255, 0.6);">Телепорт + Дистанционная продажа</span></div>
+      <div class="compare-row grid grid-cols-12 gap-4 px-8 py-5 items-center"><div class="col-span-6 text-sm font-light">Телепорт (Мгновенный переход)</div><div class="col-span-2 text-center text-white/20">—</div><div class="col-span-2 text-center text-white/20">—</div><div class="col-span-2 text-center"><span class="text-plum-300">●</span></div></div>
+      <div class="compare-row grid grid-cols-12 gap-4 px-8 py-5 items-center"><div class="col-span-6 text-sm font-light">Спидхак</div><div class="col-span-2 text-center text-white/20">—</div><div class="col-span-2 text-center text-white/20">—</div><div class="col-span-2 text-center"><span class="text-plum-300">●</span></div></div>
+
+      <div class="px-8 py-3" style="background: rgba(192, 132, 252, 0.04); border-bottom: 1px solid rgba(192, 132, 252, 0.06); border-top: 1px solid rgba(192, 132, 252, 0.1);"><span class="text-xs font-mono tracking-widest uppercase" style="color: rgba(232, 213, 255, 0.6);">Сервис</span></div>
+      <div class="compare-row grid grid-cols-12 gap-4 px-8 py-5 items-center"><div class="col-span-6 text-sm font-light">Количество устройств</div><div class="col-span-2 text-center text-sm font-mono">1</div><div class="col-span-2 text-center text-sm font-mono text-neon-400">2</div><div class="col-span-2 text-center text-sm font-mono">5</div></div>
+      <div class="compare-row grid grid-cols-12 gap-4 px-8 py-5 items-center"><div class="col-span-6 text-sm font-light">Частота обновлений</div><div class="col-span-2 text-center text-sm font-mono text-white/60">еженедельно</div><div class="col-span-2 text-center text-sm font-mono text-neon-400">ежедневно</div><div class="col-span-2 text-center text-sm font-mono text-white/60">мгновенно</div></div>
+      <div class="compare-row grid grid-cols-12 gap-4 px-8 py-5 items-center"><div class="col-span-6 text-sm font-light">Время ответа поддержки</div><div class="col-span-2 text-center text-xs font-mono text-white/60">до 48 ч</div><div class="col-span-2 text-center text-xs font-mono text-neon-400">до 24 ч</div><div class="col-span-2 text-center text-xs font-mono text-white/60">24/7</div></div>
+      <div class="compare-row grid grid-cols-12 gap-4 px-8 py-5 items-center"><div class="col-span-6 text-sm font-light">Персональный менеджер в Telegram</div><div class="col-span-2 text-center text-white/20">—</div><div class="col-span-2 text-center text-white/20">—</div><div class="col-span-2 text-center"><span class="text-plum-300">●</span></div></div>
+    </div>
+    </div><!-- /compare-table-wrap -->
+  </div>
+</section>
+
+
+
+<!-- =============== REFERRAL PROGRAM =============== -->
+<section id="referral" class="relative py-32 px-8 overflow-hidden">
+  <div class="orb" style="width: 600px; height: 600px; background: rgba(217, 70, 239, 0.15); top: 30%; left: -10%;"></div>
+  <div class="orb" style="width: 500px; height: 500px; background: rgba(124, 58, 237, 0.15); bottom: 0%; right: -5%;"></div>
+
+  <!-- Coming Soon badge поверх контента -->
+  <div class="coming-soon-badge">
+    <div class="pill">
+      <span class="dot"></span>
+      <span data-i18n="cs_pill">В РАЗРАБОТКЕ</span>
+    </div>
+    <span class="label" data-i18n="cs_label">Запуск совсем скоро</span>
+    <span class="sub" data-i18n="cs_sub">реферальная программа · ждём первые ключи</span>
+  </div>
+
+  <div class="max-w-7xl mx-auto relative z-10 coming-soon">
+
+    <div class="text-center mb-20">
+      <div class="eyebrow mb-6 reveal">/ <span data-i18n="ref_eyebrow">реферальная программа</span></div>
+      <h2 class="display-heading text-[clamp(40px,6vw,80px)] mb-6 reveal reveal-1">
+        <span data-i18n="ref_h_a">Приводи рыбаков —</span><br/>
+        <span class="italic font-extralight gradient-text" data-i18n="ref_h_b">получай долю с каждой покупки.</span>
+      </h2>
+      <p class="text-lg text-white/50 font-light max-w-2xl mx-auto reveal reveal-2" data-i18n="ref_subtitle">
+        Поделись промокодом или ссылкой — и зарабатывай до 20% с каждой подписки, которую купят по твоей рекомендации. Без скрытых условий.
+      </p>
+    </div>
+
+    <!-- Ladder -->
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5 mb-16 max-w-6xl mx-auto">
+
+      <div class="rank-card reveal reveal-1">
+        <div class="flex items-start justify-between mb-6">
+          <div>
+            <div class="font-mono text-[10px] text-plum-300/60 tracking-widest mb-2" data-i18n="ref_rank_1_label">УРОВЕНЬ · 01</div>
+            <h3 class="font-display text-2xl mb-1" data-i18n="ref_rank_1_name">Scout</h3>
+            <p class="text-xs text-white/40 font-mono" data-i18n="ref_rank_1_req">10 рефералов</p>
+          </div>
+          <span class="rank-number">5<span class="text-2xl">%</span></span>
+        </div>
+        <ul class="space-y-2.5 text-xs font-light text-white/55 leading-relaxed">
+          <li class="flex gap-2"><span class="text-plum-300 shrink-0">●</span><span data-i18n="ref_rank_1_b1">5% с каждой покупки реферала навсегда</span></li>
+          <li class="flex gap-2"><span class="text-plum-300 shrink-0">●</span><span data-i18n="ref_rank_1_b2">Личный промокод со скидкой −5% для рефералов</span></li>
+          <li class="flex gap-2"><span class="text-plum-300 shrink-0">●</span><span data-i18n="ref_rank_1_b3">Доступ к аналитике в личном кабинете</span></li>
+        </ul>
+      </div>
+
+      <div class="rank-card reveal reveal-2">
+        <div class="flex items-start justify-between mb-6">
+          <div>
+            <div class="font-mono text-[10px] text-plum-300/60 tracking-widest mb-2" data-i18n="ref_rank_2_label">УРОВЕНЬ · 02</div>
+            <h3 class="font-display text-2xl mb-1" data-i18n="ref_rank_2_name">Tracker</h3>
+            <p class="text-xs text-white/40 font-mono" data-i18n="ref_rank_2_req">25 рефералов</p>
+          </div>
+          <span class="rank-number">10<span class="text-2xl">%</span></span>
+        </div>
+        <ul class="space-y-2.5 text-xs font-light text-white/55 leading-relaxed">
+          <li class="flex gap-2"><span class="text-plum-300 shrink-0">●</span><span data-i18n="ref_rank_2_b1">10% с каждой покупки реферала</span></li>
+          <li class="flex gap-2"><span class="text-plum-300 shrink-0">●</span><span data-i18n="ref_rank_2_b2">Промокод −7% для рефералов</span></li>
+          <li class="flex gap-2"><span class="text-plum-300 shrink-0">●</span><span data-i18n="ref_rank_2_b3">Приоритет в очереди поддержки</span></li>
+        </ul>
+      </div>
+
+      <div class="rank-card highlight reveal reveal-3">
+        <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full" style="background: linear-gradient(135deg, #D946EF, #A21CAF);">
+          <span class="text-[9px] font-mono tracking-widest text-white font-semibold" data-i18n="ref_rank_3_badge">ЦЕЛЕВОЙ УРОВЕНЬ</span>
+        </div>
+        <div class="flex items-start justify-between mb-6">
+          <div>
+            <div class="font-mono text-[10px] text-neon-400/80 tracking-widest mb-2" data-i18n="ref_rank_3_label">УРОВЕНЬ · 03</div>
+            <h3 class="font-display text-2xl mb-1" data-i18n="ref_rank_3_name">Predator</h3>
+            <p class="text-xs text-white/40 font-mono" data-i18n="ref_rank_3_req">50 рефералов</p>
+          </div>
+          <span class="rank-number">15<span class="text-2xl">%</span></span>
+        </div>
+        <ul class="space-y-2.5 text-xs font-light text-white/55 leading-relaxed">
+          <li class="flex gap-2"><span class="text-neon-400 shrink-0">●</span><span data-i18n="ref_rank_3_b1">15% с каждой покупки реферала</span></li>
+          <li class="flex gap-2"><span class="text-neon-400 shrink-0">●</span><span data-i18n="ref_rank_3_b2">Промокод −10% для рефералов</span></li>
+          <li class="flex gap-2"><span class="text-neon-400 shrink-0">●</span><span data-i18n="ref_rank_3_b3">Личный менеджер в Telegram</span></li>
+        </ul>
+      </div>
+
+      <div class="rank-card reveal reveal-4">
+        <div class="flex items-start justify-between mb-6">
+          <div>
+            <div class="font-mono text-[10px] text-plum-300/60 tracking-widest mb-2" data-i18n="ref_rank_4_label">УРОВЕНЬ · 04</div>
+            <h3 class="font-display text-2xl mb-1" data-i18n="ref_rank_4_name">Apex</h3>
+            <p class="text-xs text-white/40 font-mono" data-i18n="ref_rank_4_req">100+ рефералов</p>
+          </div>
+          <span class="rank-number">20<span class="text-2xl">%</span></span>
+        </div>
+        <ul class="space-y-2.5 text-xs font-light text-white/55 leading-relaxed">
+          <li class="flex gap-2"><span class="text-plum-300 shrink-0">●</span><span data-i18n="ref_rank_4_b1">20% с каждой покупки реферала</span></li>
+          <li class="flex gap-2"><span class="text-plum-300 shrink-0">●</span><span data-i18n="ref_rank_4_b2">Промокод −12% для рефералов</span></li>
+          <li class="flex gap-2"><span class="text-plum-300 shrink-0">●</span><span data-i18n="ref_rank_4_b3">Эксклюзивные бета-сборки до релиза</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Bonus keys block -->
+    <div class="referral-cta-glass p-10 md:p-14 mb-12 reveal">
+      <div class="grid md:grid-cols-12 gap-10 items-center">
+        <div class="md:col-span-7">
+          <div class="eyebrow mb-4" style="color: rgba(217, 70, 239, 0.9);">/ <span data-i18n="ref_bonus_eyebrow">бонусные ключи</span></div>
+          <h3 class="font-display text-3xl md:text-4xl mb-5" data-i18n="ref_bonus_title">
+            Активность приносит ключи.
+          </h3>
+          <p class="text-sm md:text-base text-white/60 font-light leading-relaxed mb-6" data-i18n="ref_bonus_desc">
+            Помимо процента с продаж — за каждого приведённого реферала ты получаешь бонусный ключ на тот же тариф, который купил реферал. Срок зависит от того, как часто ты приводишь людей. Бонус начинается от 2 рефералов за 30 дней — это защита от накруток.
+          </p>
+
+          <div class="grid sm:grid-cols-3 gap-3">
+            <div class="liquid-glass p-4">
+              <div class="font-mono text-[10px] text-plum-300/60 tracking-widest mb-2" data-i18n="ref_bonus_tier_1_label">МЕДЛЕННО</div>
+              <div class="font-display text-2xl mb-1" data-i18n="ref_bonus_tier_1_count">2–4 / мес</div>
+              <div class="text-xs text-white/50" data-i18n="ref_bonus_tier_1_reward">→ ключ на 1 день</div>
+            </div>
+            <div class="liquid-glass p-4">
+              <div class="font-mono text-[10px] text-plum-300/60 tracking-widest mb-2" data-i18n="ref_bonus_tier_2_label">СРЕДНЕ</div>
+              <div class="font-display text-2xl mb-1" data-i18n="ref_bonus_tier_2_count">5–9 / мес</div>
+              <div class="text-xs text-white/50" data-i18n="ref_bonus_tier_2_reward">→ ключ на 3 дня</div>
+            </div>
+            <div class="liquid-glass p-4" style="border-color: rgba(217, 70, 239, 0.3);">
+              <div class="font-mono text-[10px] text-neon-400/80 tracking-widest mb-2" data-i18n="ref_bonus_tier_3_label">АКТИВНО</div>
+              <div class="font-display text-2xl mb-1 gradient-text" data-i18n="ref_bonus_tier_3_count">10+ / мес</div>
+              <div class="text-xs text-white/50" data-i18n="ref_bonus_tier_3_reward">→ ключ на 7 дней</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="md:col-span-5">
+          <div class="text-center md:text-left">
+            <div class="font-mono text-[10px] text-plum-300/60 tracking-widest mb-3" data-i18n="ref_dash_label">ЛИЧНЫЙ КАБИНЕТ</div>
+            <p class="text-sm text-white/60 font-light mb-6 leading-relaxed" data-i18n="ref_dash_desc">
+              Подробная статистика по каждому рефералу: какие тарифы куплены, какие ключи активны прямо сейчас, история твоих выплат и бонусных ключей — всё в одном месте.
+            </p>
+            <div class="flex flex-col gap-3">
+              <a href="dashboard.html" class="btn-primary magnetic px-6 py-4 rounded-full text-base inline-flex items-center justify-center gap-2" data-cursor="hover">
+                <span data-i18n="ref_dash_cta">Открыть кабинет</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+              <a href="#tiers" class="btn-ghost magnetic px-6 py-4 rounded-full text-base text-center" data-cursor="hover" data-i18n="ref_dash_cta_2">Сначала выбрать тариф</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- How it works -->
+    <div class="grid md:grid-cols-4 gap-6 max-w-6xl mx-auto">
+      <div class="text-center reveal reveal-1">
+        <div class="font-display text-5xl gradient-text mb-3">01</div>
+        <h4 class="font-display text-lg mb-2" data-i18n="ref_how_1_title">Получи промокод</h4>
+        <p class="text-xs text-white/50 font-light leading-relaxed" data-i18n="ref_how_1_desc">Зарегистрируйся в личном кабинете — твой промокод формата NEREST-XXXX готов сразу.</p>
+      </div>
+      <div class="text-center reveal reveal-2">
+        <div class="font-display text-5xl gradient-text mb-3">02</div>
+        <h4 class="font-display text-lg mb-2" data-i18n="ref_how_2_title">Поделись</h4>
+        <p class="text-xs text-white/50 font-light leading-relaxed" data-i18n="ref_how_2_desc">Раздавай ссылку в Telegram, Discord, на стримах — рефералы получают скидку при вводе кода.</p>
+      </div>
+      <div class="text-center reveal reveal-3">
+        <div class="font-display text-5xl gradient-text mb-3">03</div>
+        <h4 class="font-display text-lg mb-2" data-i18n="ref_how_3_title">Они покупают</h4>
+        <p class="text-xs text-white/50 font-light leading-relaxed" data-i18n="ref_how_3_desc">При покупке с твоим промокодом покупатель получает скидку, ты — комиссию и бонусный ключ.</p>
+      </div>
+      <div class="text-center reveal reveal-4">
+        <div class="font-display text-5xl gradient-text mb-3">04</div>
+        <h4 class="font-display text-lg mb-2" data-i18n="ref_how_4_title">Выводи</h4>
+        <p class="text-xs text-white/50 font-light leading-relaxed" data-i18n="ref_how_4_desc">Деньги копятся на балансе — выводи в USDT или на карту, минималка $20.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+  <div class="max-w-3xl mx-auto">
+    <div class="text-center mb-16">
+      <div class="eyebrow mb-6 reveal">/ частые вопросы</div>
+      <h2 class="display-heading text-[clamp(36px,5vw,64px)] reveal reveal-1">Что нужно знать <span class="italic font-extralight gradient-text">до покупки.</span></h2>
+    </div>
+
+    <div class="space-y-3">
+      <details class="liquid-glass reveal reveal-1">
+        <summary class="flex items-center justify-between p-6" data-cursor="hover">
+          <span class="font-light text-base">Безопасно ли использовать NEREST?</span>
+          <span class="faq-icon text-2xl font-light text-neon-400">+</span>
+        </summary>
+        <div class="px-6 pb-6 text-sm text-white/60 font-light leading-relaxed">Все тарифные подписки используют собственную систему обфускации процессов на уровне ядра. С 2023 года не зафиксировано ни одного бана пользователей, использующих актуальные версии. В тарифе Deluxe доступна максимальная защита.</div>
+      </details>
+
+      <details class="liquid-glass reveal reveal-1">
+        <summary class="flex items-center justify-between p-6" data-cursor="hover">
+          <span class="font-light text-base">Зачем нужны короткие тарифы на 1, 3, 7 и 14 дней?</span>
+          <span class="faq-icon text-2xl font-light text-neon-400">+</span>
+        </summary>
+        <div class="px-6 pb-6 text-sm text-white/60 font-light leading-relaxed">Короткие тарифы — оптимальное решение для конкретных задач: пройти турнир, выбить редкий трофей, протестировать софт перед длительной подпиской. Цена пересчитывается пропорционально, скрытых платежей нет.</div>
+      </details>
+
+      <details class="liquid-glass reveal reveal-1">
+        <summary class="flex items-center justify-between p-6" data-cursor="hover">
+          <span class="font-light text-base">Как происходит оплата и можно ли отменить подписку?</span>
+          <span class="faq-icon text-2xl font-light text-neon-400">+</span>
+        </summary>
+        <div class="px-6 pb-6 text-sm text-white/60 font-light leading-relaxed">Поддерживаем карты Visa, MasterCard, МИР, систему быстрых платежей и криптовалюты (USDT/BTC) через Oplata.info или безопасную сделку FunPay. Отмена подписки происходит в один клик из личного кабинета.</div>
+      </details>
+
+      <details class="liquid-glass reveal reveal-1">
+        <summary class="flex items-center justify-between p-6" data-cursor="hover">
+          <span class="font-light text-base">В чём разница между Premium и Deluxe?</span>
+          <span class="faq-icon text-2xl font-light text-neon-400">+</span>
+        </summary>
+        <div class="px-6 pb-6 text-sm text-white/60 font-light leading-relaxed">Premium даёт четыре функции глубинной телеметрии — Вижн, звуковое сопровождение при поклевке, подробная информация что на крючке. Этого достаточно для 95% игроков. Deluxe добавляет к этому — мгновенный переход между точками, ускорение перемещения и удаленные магазины (можно забиндить любой объект).</div>
+      </details>
+
+      <details class="liquid-glass reveal reveal-1">
+        <summary class="flex items-center justify-between p-6" data-cursor="hover">
+          <span class="font-light text-base">Что произойдёт, если игра обновится?</span>
+          <span class="faq-icon text-2xl font-light text-neon-400">+</span>
+        </summary>
+        <div class="px-6 pb-6 text-sm text-white/60 font-light leading-relaxed">После обновления игры команда выпускает совместимую сборку в течение 2–6 часов. На время технических работ подписка автоматически продлевается. Пользователи Deluxe получают сборки в первую очередь.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="relative py-40 px-8 overflow-hidden">
+  <div class="orb" style="width: 800px; height: 800px; background: rgba(217, 70, 239, 0.2); top: 50%; left: 50%; transform: translate(-50%, -50%);"></div>
+  <div class="relative z-10 max-w-3xl mx-auto text-center">
+    <div class="flex justify-center mb-10 reveal"><svg width="100" height="100" class="nerest-logo-hero"><use href="#nerest-logo"/></svg></div>
+    <h2 class="display-heading text-[clamp(48px,8vw,96px)] mb-8 reveal reveal-1">Точность.<br/><span class="italic font-extralight gradient-text">Контроль.</span><br/>Преимущество.</h2>
+    <p class="text-lg text-white/60 font-light max-w-xl mx-auto mb-12 reveal reveal-2">Присоединяйтесь к <span class="text-plum-200 tabular">6 000+</span> рыбакам, которые уже играют по-другому.</p>
+    <a href="#tiers" class="btn-primary magnetic px-10 py-5 rounded-full text-base inline-flex items-center gap-2 reveal reveal-3" data-cursor="hover">
+      Выбрать тариф
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+  </div>
+</section>
+
+<footer class="relative py-16 px-8 border-t" style="border-color: rgba(217, 70, 239, 0.08); background: rgba(11, 7, 22, 0.6); backdrop-filter: blur(12px);">
+  <div class="max-w-7xl mx-auto">
+    <div class="grid md:grid-cols-4 gap-12 mb-12">
+      <div class="md:col-span-2">
+        <div class="flex items-center gap-3 mb-6">
+          <svg width="36" height="36" class="nerest-logo"><use href="#nerest-logo"/></svg>
+          <div class="flex flex-col">
+            <span class="font-display text-lg tracking-tight font-light leading-none">NEREST</span>
+            <span class="font-mono text-[9px] tracking-[0.3em] text-plum-400/60 mt-0.5">PRECISION FISHING TOOLKIT</span>
+          </div>
+        </div>
+        <p class="text-sm text-white/40 font-light max-w-md leading-relaxed">Профессиональный программный комплекс для симуляторов рыбалки. Создаём инструменты для рыбаков с 2023 года.</p>
+      </div>
+      <div>
+        <div class="eyebrow mb-4">/ продукт</div>
+        <ul class="space-y-3 text-sm font-light">
+          <li><a href="#tiers" class="text-white/60 hover:text-white transition" data-cursor="hover">Тарифы</a></li>
+          <li><a href="#features" class="text-white/60 hover:text-white transition" data-cursor="hover">Возможности</a></li>
+          <li><a href="#compare" class="text-white/60 hover:text-white transition" data-cursor="hover">Сравнение</a></li>
+          <li><a href="#" class="text-white/60 hover:text-white transition" data-cursor="hover">История обновлений</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="eyebrow mb-4">/ поддержка</div>
+        <ul class="space-y-3 text-sm font-light">
+          <li><a href="#faq" class="text-white/60 hover:text-white transition" data-cursor="hover">Частые вопросы</a></li>
+          <li><a href="#" class="text-white/60 hover:text-white transition" data-cursor="hover">Telegram</a></li>
+          <li><a href="#" class="text-white/60 hover:text-white transition" data-cursor="hover">Discord</a></li>
+          <li><a href="#" class="text-white/60 hover:text-white transition" data-cursor="hover">Электронная почта</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-4 pt-8" style="border-top: 1px solid rgba(217, 70, 239, 0.08);">
+      <div class="text-xs font-mono text-white/30">© 2023–2026 NEREST. Software provided as-is.</div>
+      <div class="text-xs font-mono text-white/30 max-w-md text-right">Russian Fishing 4™ — торговая марка студии-разработчика. NEREST не аффилирован с разработчиками игры.</div>
+    </div>
+  </div>
+</footer>
+
+</div>
+
+<script>
+(function() {
+  const canvas = document.getElementById('webglBg');
+  const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true });
+  if (!gl) return;
+
+  const vert = `attribute vec2 a_pos; void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }`;
+  const frag = `
+    precision highp float;
+    uniform float u_time; uniform vec2 u_res; uniform vec2 u_mouse;
+    vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+    vec2 mod289(vec2 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+    vec3 permute(vec3 x) { return mod289(((x*34.0)+1.0)*x); }
+    float snoise(vec2 v) {
+      const vec4 C = vec4(0.211324865405187, 0.366025403784439, -0.577350269189626, 0.024390243902439);
+      vec2 i  = floor(v + dot(v, C.yy));
+      vec2 x0 = v -   i + dot(i, C.xx);
+      vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+      vec4 x12 = x0.xyxy + C.xxzz; x12.xy -= i1;
+      i = mod289(i);
+      vec3 p = permute(permute(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0));
+      vec3 m = max(0.5 - vec3(dot(x0,x0), dot(x12.xy,x12.xy), dot(x12.zw,x12.zw)), 0.0);
+      m = m*m; m = m*m;
+      vec3 x = 2.0 * fract(p * C.www) - 1.0;
+      vec3 h = abs(x) - 0.5;
+      vec3 ox = floor(x + 0.5);
+      vec3 a0 = x - ox;
+      m *= 1.79284291400159 - 0.85373472095314 * (a0*a0 + h*h);
+      vec3 g;
+      g.x  = a0.x  * x0.x  + h.x  * x0.y;
+      g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+      return 130.0 * dot(m, g);
+    }
+    void main() {
+      vec2 uv = gl_FragCoord.xy / u_res;
+      vec2 p = uv - 0.5;
+      p.x *= u_res.x / u_res.y;
+      float t = u_time * 0.08;
+      vec2 mouseNorm = (u_mouse / u_res) - 0.5;
+      mouseNorm.x *= u_res.x / u_res.y;
+      mouseNorm.y = -mouseNorm.y;
+      float mouseDist = length(p - mouseNorm);
+      float mouseInfluence = smoothstep(0.5, 0.0, mouseDist) * 0.4;
+      float n1 = snoise(p * 1.5 + vec2(t, t * 0.7));
+      float n2 = snoise(p * 3.0 - vec2(t * 0.8, t * 0.5)) * 0.5;
+      float n3 = snoise(p * 6.0 + vec2(t * 0.5, -t)) * 0.25;
+      float n = n1 + n2 + n3 + mouseInfluence;
+      n = n * 0.5 + 0.5;
+      vec3 c1 = vec3(0.024, 0.012, 0.055);
+      vec3 c2 = vec3(0.165, 0.067, 0.325);
+      vec3 c3 = vec3(0.635, 0.149, 0.686);
+      vec3 c4 = vec3(0.851, 0.275, 0.937);
+      vec3 col = mix(c1, c2, smoothstep(0.0, 0.4, n));
+      col = mix(col, c3, smoothstep(0.4, 0.7, n) * 0.6);
+      col = mix(col, c4, smoothstep(0.7, 1.0, n) * 0.3);
+      col *= 0.55;
+      float vig = 1.0 - length(uv - 0.5) * 0.8;
+      col *= vig;
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `;
+  function compile(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(s)); return null; } return s; }
+  const vs = compile(gl.VERTEX_SHADER, vert);
+  const fs = compile(gl.FRAGMENT_SHADER, frag);
+  const prog = gl.createProgram();
+  gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog); gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'a_pos');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const uTime = gl.getUniformLocation(prog, 'u_time');
+  const uRes = gl.getUniformLocation(prog, 'u_res');
+  const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+  let mouse = { x: 0, y: 0 }, targetMouse = { x: 0, y: 0 };
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio, 2);
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(uRes, canvas.width, canvas.height);
+  }
+  resize(); window.addEventListener('resize', resize);
+  window.addEventListener('mousemove', (e) => {
+    const dpr = Math.min(window.devicePixelRatio, 2);
+    targetMouse.x = e.clientX * dpr;
+    targetMouse.y = e.clientY * dpr;
+  });
+  const start = performance.now();
+  function render() {
+    mouse.x += (targetMouse.x - mouse.x) * 0.05;
+    mouse.y += (targetMouse.y - mouse.y) * 0.05;
+    gl.uniform1f(uTime, (performance.now() - start) / 1000);
+    gl.uniform2f(uMouse, mouse.x, mouse.y);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    requestAnimationFrame(render);
+  }
+  render();
+})();
+</script>
+
+<script>
+  // Кастомный курсор отключён — используется системный
+  // (был cursorDot/cursorRing, удалено по запросу пользователя)
+
+  // Эффект жидкого стекла на карточках
+  document.querySelectorAll('.liquid-glass, .liquid-glass-featured').forEach(el => {
+    el.addEventListener('mousemove', (e) => {
+      const rect = el.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      el.style.setProperty('--mx', x + '%');
+      el.style.setProperty('--my', y + '%');
+    });
+  });
+
+  // Ценообразование
+  // ============== I18N + CURRENCY ENGINE ==============
+  const i18n = {
+    ru: {
+      nav_tariffs: 'Тарифы', nav_features: 'Возможности', nav_referral: 'Рефералы',
+      nav_compare: 'Сравнение', nav_faq: 'Вопросы', nav_account: 'Кабинет', nav_start: 'Начать',
+      ref_eyebrow: 'реферальная программа',
+      ref_h_a: 'Приводи рыбаков —',
+      ref_h_b: 'получай долю с каждой покупки.',
+      ref_subtitle: 'Поделись промокодом или ссылкой — и зарабатывай до 20% с каждой подписки, которую купят по твоей рекомендации. Без скрытых условий.',
+      ref_rank_1_label: 'УРОВЕНЬ · 01', ref_rank_1_name: 'Scout', ref_rank_1_req: '10 рефералов',
+      ref_rank_1_b1: '5% с каждой покупки реферала навсегда',
+      ref_rank_1_b2: 'Личный промокод со скидкой −5% для рефералов',
+      ref_rank_1_b3: 'Доступ к аналитике в личном кабинете',
+      ref_rank_2_label: 'УРОВЕНЬ · 02', ref_rank_2_name: 'Tracker', ref_rank_2_req: '25 рефералов',
+      ref_rank_2_b1: '10% с каждой покупки реферала',
+      ref_rank_2_b2: 'Промокод −7% для рефералов',
+      ref_rank_2_b3: 'Приоритет в очереди поддержки',
+      ref_rank_3_label: 'УРОВЕНЬ · 03', ref_rank_3_name: 'Predator', ref_rank_3_req: '50 рефералов',
+      ref_rank_3_badge: 'ЦЕЛЕВОЙ УРОВЕНЬ',
+      ref_rank_3_b1: '15% с каждой покупки реферала',
+      ref_rank_3_b2: 'Промокод −10% для рефералов',
+      ref_rank_3_b3: 'Личный менеджер в Telegram',
+      ref_rank_4_label: 'УРОВЕНЬ · 04', ref_rank_4_name: 'Apex', ref_rank_4_req: '100+ рефералов',
+      ref_rank_4_b1: '20% с каждой покупки реферала',
+      ref_rank_4_b2: 'Промокод −12% для рефералов',
+      ref_rank_4_b3: 'Эксклюзивные бета-сборки до релиза',
+      ref_bonus_eyebrow: 'бонусные ключи',
+      ref_bonus_title: 'Активность приносит ключи.',
+      ref_bonus_desc: 'Помимо процента с продаж — за каждого приведённого реферала ты получаешь бонусный ключ на тот же тариф, который купил реферал. Срок зависит от того, как часто ты приводишь людей. Бонус начинается от 2 рефералов за 30 дней — это защита от накруток.',
+      ref_bonus_tier_1_label: 'МЕДЛЕННО', ref_bonus_tier_1_count: '2–4 / мес', ref_bonus_tier_1_reward: '→ ключ на 1 день',
+      ref_bonus_tier_2_label: 'СРЕДНЕ', ref_bonus_tier_2_count: '5–9 / мес', ref_bonus_tier_2_reward: '→ ключ на 3 дня',
+      ref_bonus_tier_3_label: 'АКТИВНО', ref_bonus_tier_3_count: '10+ / мес', ref_bonus_tier_3_reward: '→ ключ на 7 дней',
+      ref_dash_label: 'ЛИЧНЫЙ КАБИНЕТ',
+      ref_dash_desc: 'Подробная статистика по каждому рефералу: какие тарифы куплены, какие ключи активны прямо сейчас, история твоих выплат и бонусных ключей — всё в одном месте.',
+      ref_dash_cta: 'Открыть кабинет', ref_dash_cta_2: 'Сначала выбрать тариф',
+      ref_how_1_title: 'Получи промокод',
+      ref_how_1_desc: 'Зарегистрируйся в личном кабинете — твой промокод формата NEREST-XXXX готов сразу.',
+      ref_how_2_title: 'Поделись',
+      ref_how_2_desc: 'Раздавай ссылку в Telegram, Discord, на стримах — рефералы получают скидку при вводе кода.',
+      ref_how_3_title: 'Они покупают',
+      ref_how_3_desc: 'При покупке с твоим промокодом покупатель получает скидку, ты — комиссию и бонусный ключ.',
+      ref_how_4_title: 'Выводи',
+      ref_how_4_desc: 'Деньги копятся на балансе — выводи в USDT или на карту, минималка $20.',
+      cs_pill: 'В РАЗРАБОТКЕ', cs_label: 'Запуск совсем скоро', cs_sub: 'реферальная программа · ждём первые ключи',
+      nav_soon: 'СКОРО',
+    },
+    en: {
+      nav_tariffs: 'Plans', nav_features: 'Features', nav_referral: 'Referrals',
+      nav_compare: 'Compare', nav_faq: 'FAQ', nav_account: 'Account', nav_start: 'Start',
+      ref_eyebrow: 'referral program',
+      ref_h_a: 'Bring fishermen —',
+      ref_h_b: 'earn a share of every purchase.',
+      ref_subtitle: 'Share your promo code or link and earn up to 20% on every subscription purchased through your recommendation. No hidden terms.',
+      ref_rank_1_label: 'TIER · 01', ref_rank_1_name: 'Scout', ref_rank_1_req: '10 referrals',
+      ref_rank_1_b1: '5% on every referral purchase, forever',
+      ref_rank_1_b2: 'Personal promo code with −5% off for referrals',
+      ref_rank_1_b3: 'Access to analytics in your dashboard',
+      ref_rank_2_label: 'TIER · 02', ref_rank_2_name: 'Tracker', ref_rank_2_req: '25 referrals',
+      ref_rank_2_b1: '10% on every referral purchase',
+      ref_rank_2_b2: 'Promo code −7% off for referrals',
+      ref_rank_2_b3: 'Priority in the support queue',
+      ref_rank_3_label: 'TIER · 03', ref_rank_3_name: 'Predator', ref_rank_3_req: '50 referrals',
+      ref_rank_3_badge: 'TARGET TIER',
+      ref_rank_3_b1: '15% on every referral purchase',
+      ref_rank_3_b2: 'Promo code −10% off for referrals',
+      ref_rank_3_b3: 'Personal manager in Telegram',
+      ref_rank_4_label: 'TIER · 04', ref_rank_4_name: 'Apex', ref_rank_4_req: '100+ referrals',
+      ref_rank_4_b1: '20% on every referral purchase',
+      ref_rank_4_b2: 'Promo code −12% off for referrals',
+      ref_rank_4_b3: 'Exclusive beta builds before release',
+      ref_bonus_eyebrow: 'bonus keys',
+      ref_bonus_title: 'Activity earns keys.',
+      ref_bonus_desc: 'On top of the % share — for every referral you bring, you get a bonus key for the same plan your referral bought. Duration depends on how often you bring people in. Bonus starts at 2 referrals per 30 days — anti-abuse safeguard.',
+      ref_bonus_tier_1_label: 'SLOW', ref_bonus_tier_1_count: '2–4 / mo', ref_bonus_tier_1_reward: '→ 1-day key',
+      ref_bonus_tier_2_label: 'MEDIUM', ref_bonus_tier_2_count: '5–9 / mo', ref_bonus_tier_2_reward: '→ 3-day key',
+      ref_bonus_tier_3_label: 'ACTIVE', ref_bonus_tier_3_count: '10+ / mo', ref_bonus_tier_3_reward: '→ 7-day key',
+      ref_dash_label: 'YOUR DASHBOARD',
+      ref_dash_desc: 'Detailed stats for each referral: which plans they bought, which keys are active right now, your payout history and bonus keys — all in one place.',
+      ref_dash_cta: 'Open dashboard', ref_dash_cta_2: 'Pick a plan first',
+      ref_how_1_title: 'Get your code',
+      ref_how_1_desc: 'Register in the dashboard — your NEREST-XXXX promo code is ready instantly.',
+      ref_how_2_title: 'Share',
+      ref_how_2_desc: 'Drop your link in Telegram, Discord, streams — referrals get a discount when they enter your code.',
+      ref_how_3_title: 'They buy',
+      ref_how_3_desc: 'With your promo code, the buyer gets a discount, you get the commission and a bonus key.',
+      ref_how_4_title: 'Withdraw',
+      ref_how_4_desc: 'Earnings accumulate in your balance — withdraw to USDT or card, minimum $20.',
+      cs_pill: 'IN DEVELOPMENT', cs_label: 'Coming very soon', cs_sub: 'referral program · launching shortly',
+      nav_soon: 'SOON',
+    }
+  };
+
+  const currencyConfig = {
+    USD: { symbol: '$', rate: 1,    position: 'before', decimals: 0 },
+    EUR: { symbol: '€', rate: 0.92, position: 'before', decimals: 0 },
+    RUB: { symbol: '₽', rate: 92,   position: 'after',  decimals: 0 }
+  };
+
+  // Persistent state
+  let currentLang = localStorage.getItem('nerest_lang') || 'ru';
+  let currentCurrency = localStorage.getItem('nerest_currency') || 'USD';
+
+  function formatPrice(usdAmount) {
+    const conf = currencyConfig[currentCurrency];
+    const converted = usdAmount * conf.rate;
+    const rounded = Math.round(converted);
+    const num = rounded.toLocaleString(currentLang === 'ru' ? 'ru-RU' : 'en-US');
+    return conf.position === 'before' ? `${conf.symbol}${num}` : `${num} ${conf.symbol}`;
+  }
+
+  function applyI18n() {
+    const dict = i18n[currentLang];
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.dataset.i18n;
+      if (dict[key] !== undefined) el.textContent = dict[key];
+    });
+    document.getElementById('htmlRoot').lang = currentLang;
+  }
+
+  function setLang(lang) {
+    currentLang = lang;
+    localStorage.setItem('nerest_lang', lang);
+    document.querySelectorAll('#langSwitch button').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+    applyI18n();
+    rerenderPrices();
+  }
+
+  function setCurrency(cur) {
+    currentCurrency = cur;
+    localStorage.setItem('nerest_currency', cur);
+    document.querySelectorAll('#currencySwitch button').forEach(b => b.classList.toggle('active', b.dataset.currency === cur));
+    rerenderPrices();
+  }
+
+  document.querySelectorAll('#langSwitch button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+  document.querySelectorAll('#currencySwitch button').forEach(b => b.addEventListener('click', () => setCurrency(b.dataset.currency)));
+
+  // Base prices in USD
+  const baseMonthly = { standard: 15, premium: 29, deluxe: 59 };
+  const dayMultiplier = 2.0;
+
+  // Period labels по языкам
+  const periodLabels = {
+    ru: {
+      d1: { suffix: '/ день', billed: 'оплата за 1 день' },
+      d3: { suffix: '/ 3 дня', billed: 'оплата за 3 дня' },
+      d7: { suffix: '/ нед', billed: 'оплата за 7 дней' },
+      d14: { suffix: '/ 2 нед', billed: 'оплата за 14 дней' },
+      m1: { suffix: '/ мес', billed: 'оплата ежемесячно' },
+      m6: { suffix: '/ 6 мес', billed: (price) => `${price} за 6 месяцев · экономия 15%` },
+      m12: { suffix: '/ год', billed: (price) => `${price} в год · экономия 25%` }
+    },
+    en: {
+      d1: { suffix: '/ day', billed: 'billed for 1 day' },
+      d3: { suffix: '/ 3 days', billed: 'billed for 3 days' },
+      d7: { suffix: '/ week', billed: 'billed for 7 days' },
+      d14: { suffix: '/ 2 weeks', billed: 'billed for 14 days' },
+      m1: { suffix: '/ mo', billed: 'billed monthly' },
+      m6: { suffix: '/ 6 mo', billed: (price) => `${price} for 6 months · save 15%` },
+      m12: { suffix: '/ year', billed: (price) => `${price} per year · save 25%` }
+    }
+  };
+
+  function getTierPriceUSD(tier, period) {
+    const m = baseMonthly[tier];
+    const dayBase = (m / 30) * dayMultiplier;
+    switch (period) {
+      case 'd1':  return Math.max(1, Math.round(dayBase * 1));
+      case 'd3':  return Math.round(dayBase * 3 * 0.95);
+      case 'd7':  return Math.round(dayBase * 7 * 0.85);
+      case 'd14': return Math.round(dayBase * 14 * 0.78);
+      case 'm1':  return m;
+      case 'm6':  return Math.round(m * 6 * 0.85);
+      case 'm12': return Math.round(m * 12 * 0.75);
+      default:    return m;
+    }
+  }
+
+  function rerenderPrices() {
+    const activePeriodBtn = document.querySelector('.period-pill.active');
+    const period = activePeriodBtn ? activePeriodBtn.dataset.period : 'm1';
+    const labels = periodLabels[currentLang][period];
+
+    ['standard', 'premium', 'deluxe'].forEach(tier => {
+      const priceEl = document.querySelector(`[data-price="${tier}"]`);
+      const suffixEl = document.querySelector(`[data-suffix="${tier}"]`);
+      const billedEl = document.querySelector(`[data-billed="${tier}"]`);
+      if (!priceEl) return;
+      const usd = getTierPriceUSD(tier, period);
+      const priceStr = formatPrice(usd);
+      priceEl.textContent = priceStr;
+      if (suffixEl) suffixEl.textContent = labels.suffix;
+      if (billedEl) billedEl.textContent = typeof labels.billed === 'function' ? labels.billed(priceStr) : labels.billed;
+    });
+  }
+
+  // Init on load
+  setLang(currentLang);
+  setCurrency(currentCurrency);
+  // ============== /I18N + CURRENCY ENGINE ==============
+
+  // Base prices in USD (kept for compatibility with existing logic below)
+  const prices = { /* kept for reference, but rerenderPrices() supersedes */ };
+
+  // Период-свитч: использует новый движок rerenderPrices() из i18n блока
+  document.querySelectorAll('.period-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.period-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      // плавная анимация цены через opacity
+      document.querySelectorAll('[data-price]').forEach(el => {
+        el.style.transition = 'opacity 0.2s, transform 0.2s';
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+      });
+      setTimeout(() => {
+        rerenderPrices();
+        document.querySelectorAll('[data-price]').forEach(el => {
+          el.style.opacity = '1';
+          el.style.transform = 'translateY(0)';
+        });
+      }, 200);
+    });
+  });
+
+  // Анимация появления элементов при скролле
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) { entry.target.classList.add('visible'); io.unobserve(entry.target); }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // Плавный скролл для якорных ссылок
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', (e) => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+  });
+
+  // Логика перехода на страницу чекаута — передаём tier, period, currency, lang
+  document.querySelectorAll('.checkout-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tier = btn.dataset.tier;
+      const activePeriodBtn = document.querySelector('.period-pill.active');
+      const activePeriod = activePeriodBtn ? activePeriodBtn.dataset.period : 'm1';
+      window.location.href = `checkout.html?tier=${tier}&period=${activePeriod}&cur=${currentCurrency}&lang=${currentLang}`;
+    });
+  });
+
+  // Скрипт иллюзии онлайна в прямом эфире
+  setInterval(() => {
+    const counter = document.getElementById('online-counter');
+    if(counter) {
+      let current = parseInt(counter.innerText);
+      let diff = Math.floor(Math.random() * 5) - 2; // Колебания от -2 до +2
+      if(current + diff < 210) diff = 2; // Нижний порог
+      if(current + diff > 290) diff = -2; // Верхний порог
+      counter.innerText = current + diff;
+    }
+  }, 4000); // Раз в 4 секунды
+</script>
+
+<!-- ============== V5 ANIMATION ENGINE ============== -->
+<script>
+(function() {
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- 1. CURSOR TRAIL ----------
+  // Отключено по запросу пользователя — используется системный курсор без следа
+
+  // ---------- 2. SCROLL PROGRESS BAR ----------
+  const progressBar = document.getElementById('scrollProgress');
+  function updateScrollProgress() {
+    const h = document.documentElement;
+    const pct = h.scrollTop / (h.scrollHeight - h.clientHeight);
+    progressBar.style.width = (pct * 100) + '%';
+  }
+  window.addEventListener('scroll', updateScrollProgress, { passive: true });
+  updateScrollProgress();
+
+  // ---------- 3. PARALLAX ORBS ----------
+  const orbs = document.querySelectorAll('.orb[data-parallax]');
+  function updateParallax() {
+    if (prefersReduced) return;
+    const sy = window.scrollY;
+    orbs.forEach(o => {
+      const speed = parseFloat(o.dataset.parallax);
+      o.style.transform = `translateY(${sy * speed}px)`;
+    });
+  }
+  window.addEventListener('scroll', updateParallax, { passive: true });
+  updateParallax();
+
+  // ---------- 4. PARTICLES CANVAS (hero) ----------
+  const pCanvas = document.getElementById('particlesCanvas');
+  if (pCanvas && !prefersReduced) {
+    const pCtx = pCanvas.getContext('2d');
+    let pW = 0, pH = 0;
+    const particles = [];
+    const PARTICLE_COUNT = window.innerWidth < 768 ? 25 : 50;
+
+    function resizeParticles() {
+      const rect = pCanvas.parentElement.getBoundingClientRect();
+      pW = rect.width; pH = rect.height;
+      pCanvas.width = pW * window.devicePixelRatio;
+      pCanvas.height = pH * window.devicePixelRatio;
+      pCanvas.style.width = pW + 'px';
+      pCanvas.style.height = pH + 'px';
+      pCtx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    }
+    resizeParticles();
+    window.addEventListener('resize', resizeParticles);
+
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      particles.push({
+        x: Math.random() * pW,
+        y: Math.random() * pH,
+        vx: (Math.random() - 0.5) * 0.3,
+        vy: (Math.random() - 0.5) * 0.3,
+        r: Math.random() * 1.8 + 0.5,
+        alpha: Math.random() * 0.5 + 0.2
+      });
+    }
+
+    let pMouseX = -1000, pMouseY = -1000;
+    pCanvas.parentElement.addEventListener('mousemove', e => {
+      const rect = pCanvas.getBoundingClientRect();
+      pMouseX = e.clientX - rect.left;
+      pMouseY = e.clientY - rect.top;
+    });
+    pCanvas.parentElement.addEventListener('mouseleave', () => { pMouseX = -1000; pMouseY = -1000; });
+
+    function drawParticles() {
+      pCtx.clearRect(0, 0, pW, pH);
+
+      // Update positions
+      particles.forEach(p => {
+        const dx = pMouseX - p.x;
+        const dy = pMouseY - p.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        // Gravity-well в радиусе 140px
+        if (dist < 140 && dist > 0) {
+          const force = (140 - dist) / 140 * 0.4;
+          p.vx -= (dx / dist) * force * 0.05;
+          p.vy -= (dy / dist) * force * 0.05;
+        }
+        p.x += p.vx;
+        p.y += p.vy;
+        // Friction
+        p.vx *= 0.985;
+        p.vy *= 0.985;
+        // Wrap
+        if (p.x < 0) p.x = pW;
+        if (p.x > pW) p.x = 0;
+        if (p.y < 0) p.y = pH;
+        if (p.y > pH) p.y = 0;
+      });
+
+      // Draw connections
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const a = particles[i], b = particles[j];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < 110) {
+            pCtx.beginPath();
+            pCtx.moveTo(a.x, a.y);
+            pCtx.lineTo(b.x, b.y);
+            pCtx.strokeStyle = `rgba(217, 70, 239, ${(1 - d / 110) * 0.15})`;
+            pCtx.lineWidth = 0.5;
+            pCtx.stroke();
+          }
+        }
+      }
+
+      // Draw points
+      particles.forEach(p => {
+        pCtx.beginPath();
+        pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        pCtx.fillStyle = `rgba(217, 70, 239, ${p.alpha})`;
+        pCtx.fill();
+      });
+
+      requestAnimationFrame(drawParticles);
+    }
+    drawParticles();
+  }
+
+  // ---------- 5. SCRAMBLE TEXT ----------
+  function scrambleText(el, finalText, duration = 1400) {
+    if (prefersReduced) { el.textContent = finalText; return; }
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#@%&*';
+    const len = finalText.length;
+    let frame = 0;
+    const totalFrames = Math.floor(duration / 40);
+    const interval = setInterval(() => {
+      frame++;
+      let out = '';
+      for (let i = 0; i < len; i++) {
+        if (i < (frame / totalFrames) * len) out += finalText[i];
+        else out += chars[Math.floor(Math.random() * chars.length)];
+      }
+      el.textContent = out;
+      if (frame >= totalFrames) {
+        clearInterval(interval);
+        el.textContent = finalText;
+      }
+    }, 40);
+  }
+  // Применяем scramble к hero-заголовку
+  document.querySelectorAll('.scramble').forEach(el => {
+    const text = el.dataset.text || el.textContent;
+    el.textContent = text;
+    // Запускаем после загрузки
+    setTimeout(() => scrambleText(el, text, 1400), 300);
+  });
+
+  // ---------- 6. WORD REVEAL on enter ----------
+  const wordRevealObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const spans = e.target.querySelectorAll('span');
+        spans.forEach((s, i) => {
+          setTimeout(() => s.style.transitionDelay = '0s', 0);
+          // applies by adding visible class to parent
+        });
+        // Stagger через style.transitionDelay
+        spans.forEach((s, i) => {
+          s.style.transitionDelay = (i * 0.12) + 's';
+        });
+        e.target.classList.add('visible');
+        wordRevealObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.4 });
+  document.querySelectorAll('.word-reveal').forEach(el => wordRevealObs.observe(el));
+
+  // ---------- 7. 3D TILT CARDS ----------
+  document.querySelectorAll('.tilt-card').forEach(card => {
+    if (prefersReduced) return;
+    card.addEventListener('mousemove', e => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const cx = rect.width / 2;
+      const cy = rect.height / 2;
+      const rotY = ((x - cx) / cx) * 6;  // max 6deg
+      const rotX = -((y - cy) / cy) * 6;
+      card.style.transform = `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-6px)`;
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = '';
+    });
+  });
+
+  // ---------- 8. MAGNETIC BUTTONS ----------
+  document.querySelectorAll('.magnetic').forEach(btn => {
+    if (prefersReduced) return;
+    btn.addEventListener('mouseenter', () => {
+      btn.style.transition = 'transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)';
+    });
+    btn.addEventListener('mousemove', e => {
+      const rect = btn.getBoundingClientRect();
+      const x = e.clientX - rect.left - rect.width / 2;
+      const y = e.clientY - rect.top - rect.height / 2;
+      // Magnetic-смещение + лёгкий подскок
+      btn.style.transform = `translate(${x * 0.25}px, ${y * 0.25 - 2}px)`;
+    });
+    btn.addEventListener('mouseleave', () => {
+      btn.style.transform = '';
+      setTimeout(() => { btn.style.transition = ''; }, 300);
+    });
+  });
+
+  // ---------- 9. SPOTLIGHT FOLLOW ----------
+  document.querySelectorAll('.spotlight-card').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mouse-x', (e.clientX - rect.left) + 'px');
+      card.style.setProperty('--mouse-y', (e.clientY - rect.top) + 'px');
+    });
+  });
+
+  // ---------- 10. COUNTER ANIMATIONS ----------
+  function animateCounter(el) {
+    if (prefersReduced) { el.textContent = el.dataset.target; return; }
+    const target = parseFloat(el.dataset.target);
+    const decimals = parseInt(el.dataset.decimals || '0');
+    const suffix = el.dataset.suffix || '';
+    const format = el.dataset.format || '';
+    const duration = 1600;
+    const startTime = performance.now();
+    function tick(now) {
+      const t = Math.min(1, (now - startTime) / duration);
+      // ease-out cubic
+      const eased = 1 - Math.pow(1 - t, 3);
+      const v = target * eased;
+      let display;
+      if (decimals > 0) display = v.toFixed(decimals);
+      else if (format === 'space') display = Math.floor(v).toLocaleString('ru-RU').replace(/,/g, ' ');
+      else display = Math.floor(v).toString();
+      el.textContent = display + suffix;
+      if (t < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+  const counterObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        animateCounter(e.target);
+        counterObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('.counter').forEach(c => counterObs.observe(c));
+
+})();
+</script>
+
+
+<script>
+(function(){
+  var burger=document.getElementById('burgerBtn'),
+      drawer=document.getElementById('mobileDrawer'),
+      overlay=document.getElementById('mobileOverlay'),
+      closeBtn=document.getElementById('closeDrawer');
+  function openD(){drawer.classList.add('open');overlay.classList.add('open');document.body.style.overflow='hidden';}
+  function closeD(){drawer.classList.remove('open');overlay.classList.remove('open');document.body.style.overflow='';}
+  if(burger)burger.addEventListener('click',openD);
+  if(closeBtn)closeBtn.addEventListener('click',closeD);
+  if(overlay)overlay.addEventListener('click',closeD);
+  drawer.querySelectorAll('a[href^="#"]').forEach(function(l){l.addEventListener('click',closeD);});
+  document.querySelectorAll('#langSwitchMobile button').forEach(function(b){
+    b.addEventListener('click',function(){
+      var m=document.querySelector('#langSwitch button[data-lang="'+b.dataset.lang+'"]');
+      if(m)m.click();
+      document.querySelectorAll('#langSwitchMobile button').forEach(function(x){x.classList.toggle('active',x.dataset.lang===b.dataset.lang);});
+    });
+  });
+  document.querySelectorAll('#currencySwitchMobile button').forEach(function(b){
+    b.addEventListener('click',function(){
+      var m=document.querySelector('#currencySwitch button[data-currency="'+b.dataset.currency+'"]');
+      if(m)m.click();
+      document.querySelectorAll('#currencySwitchMobile button').forEach(function(x){x.classList.toggle('active',x.dataset.currency===b.dataset.currency);});
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="ru" id="htmlRoot">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NEREST — Личный кабинет</title>
+<meta name="description" content="Личный кабинет реферальной программы NEREST." />
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,200..900,0..100,0..1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        display: ['Fraunces', 'serif'],
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'monospace'],
+      },
+      colors: {
+        void: { 950: '#06030E', 900: '#0B0716', 800: '#120A24', 700: '#1C1136' },
+        plum: { 50: '#FAF5FF', 100: '#F3E8FF', 200: '#E9D5FF', 300: '#D8B4FE', 400: '#C084FC', 500: '#A855F7' },
+        neon: { 400: '#D946EF', 500: '#C026D3', 600: '#A21CAF' }
+      }
+    }
+  }
+}
+</script>
+
+<style>
+  * { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  body { background: #06030E; color: #F8FAFC; font-family: 'Inter', system-ui, sans-serif; overflow-x: hidden; }
+  a, button, label, [role="button"], [data-cursor="hover"] { cursor: pointer !important; }
+  input, textarea { cursor: text !important; }
+  /* Кастомный курсор отключён */
+  /* Курсор всегда системный, никаких media-query не нужно */
+
+  .webgl-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.5; }
+  .content-layer { position: relative; z-index: 2; }
+  .grain::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 3; opacity: 0.025; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' /%3E%3C/svg%3E"); }
+
+  .liquid-glass { position: relative; background: linear-gradient(135deg, rgba(168, 85, 247, 0.06) 0%, rgba(124, 58, 237, 0.03) 50%, rgba(88, 28, 135, 0.04) 100%); backdrop-filter: blur(20px) saturate(160%); border: 1px solid rgba(192, 132, 252, 0.1); border-radius: 20px; }
+  .liquid-glass-featured { background: linear-gradient(135deg, rgba(217, 70, 239, 0.12) 0%, rgba(168, 85, 247, 0.06) 100%); backdrop-filter: blur(24px) saturate(180%); border: 1px solid rgba(217, 70, 239, 0.25); border-radius: 20px; }
+
+  .display-heading { font-family: 'Fraunces', serif; font-weight: 300; letter-spacing: -0.04em; line-height: 0.95; }
+  .eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 400; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(217, 70, 239, 0.8); }
+  .gradient-text { background: linear-gradient(135deg, #D946EF 0%, #E9D5FF 50%, #A78BFA 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .tabular { font-variant-numeric: tabular-nums; }
+
+  .btn-primary { background: linear-gradient(135deg, #D946EF 0%, #A21CAF 100%); color: #FFF; font-weight: 500; border: 1px solid rgba(217, 70, 239, 0.4); box-shadow: 0 8px 30px -8px rgba(217, 70, 239, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.2); transition: all 0.3s; }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 40px -8px rgba(217, 70, 239, 0.8); }
+  .btn-ghost { background: rgba(255,255,255,0.03); backdrop-filter: blur(12px); color: #F8FAFC; border: 1px solid rgba(192, 132, 252, 0.2); transition: all 0.3s; }
+  .btn-ghost:hover { background: rgba(217, 70, 239, 0.08); border-color: rgba(217, 70, 239, 0.4); }
+
+  .nerest-logo { filter: drop-shadow(0 0 12px rgba(217, 70, 239, 0.6)) drop-shadow(0 0 24px rgba(168, 85, 247, 0.4)); }
+
+  .switch-pill { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(192, 132, 252, 0.15); backdrop-filter: blur(12px); }
+  .switch-pill button { padding: 5px 10px; border-radius: 999px; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.1em; color: rgba(248, 250, 252, 0.5); transition: all 0.3s; background: transparent; border: none; }
+  .switch-pill button.active { background: linear-gradient(135deg, rgba(217, 70, 239, 0.3), rgba(168, 85, 247, 0.15)); color: #F3E8FF; box-shadow: inset 0 0 0 1px rgba(217, 70, 239, 0.4); }
+
+  /* Sidebar nav */
+  .side-nav-item { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; color: rgba(248, 250, 252, 0.55); font-size: 13px; transition: all 0.2s; font-weight: 400; }
+  .side-nav-item:hover { background: rgba(217, 70, 239, 0.06); color: rgba(248, 250, 252, 0.9); }
+  .side-nav-item.active { background: linear-gradient(135deg, rgba(217, 70, 239, 0.15), rgba(168, 85, 247, 0.05)); color: #F3E8FF; border: 1px solid rgba(217, 70, 239, 0.25); }
+  .side-nav-item svg { color: rgba(192, 132, 252, 0.7); }
+  .side-nav-item.active svg { color: #D946EF; }
+
+  /* Progress bar */
+  .progress-track { height: 6px; background: rgba(255,255,255,0.05); border-radius: 999px; overflow: hidden; position: relative; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #D946EF, #A78BFA); border-radius: 999px; box-shadow: 0 0 12px rgba(217, 70, 239, 0.5); transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+
+  /* Tabs */
+  .tab-btn { padding: 10px 18px; border-radius: 999px; font-size: 12px; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(248, 250, 252, 0.5); transition: all 0.3s; border: 1px solid transparent; background: transparent; }
+  .tab-btn:hover { color: rgba(248, 250, 252, 0.85); }
+  .tab-btn.active { background: linear-gradient(135deg, rgba(217, 70, 239, 0.2), rgba(168, 85, 247, 0.08)); color: #F3E8FF; border-color: rgba(217, 70, 239, 0.4); }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; padding: 14px 16px; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(248, 250, 252, 0.4); border-bottom: 1px solid rgba(192, 132, 252, 0.08); }
+  td { padding: 16px; font-size: 13px; font-weight: 300; color: rgba(248, 250, 252, 0.8); border-bottom: 1px solid rgba(192, 132, 252, 0.05); }
+  tr:hover td { background: rgba(217, 70, 239, 0.03); }
+  tr:last-child td { border-bottom: none; }
+
+  /* Status pills */
+  .status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; }
+  .status-active { background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.25); color: rgb(134, 239, 172); }
+  .status-expired { background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.2); color: rgb(252, 165, 165); }
+  .status-pending { background: rgba(234, 179, 8, 0.1); border: 1px solid rgba(234, 179, 8, 0.25); color: rgb(253, 224, 71); }
+  .status-paid { background: rgba(168, 85, 247, 0.1); border: 1px solid rgba(168, 85, 247, 0.25); color: rgb(216, 180, 254); }
+
+  .tier-tag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; }
+  .tier-tag.standard { background: rgba(148, 163, 184, 0.1); border: 1px solid rgba(148, 163, 184, 0.2); color: rgb(203, 213, 225); }
+  .tier-tag.premium { background: rgba(217, 70, 239, 0.12); border: 1px solid rgba(217, 70, 239, 0.3); color: rgb(243, 232, 255); }
+  .tier-tag.deluxe { background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.25); color: rgb(253, 224, 71); }
+
+  .page { display: none; }
+  .page.active { display: block; animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .copy-btn { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 8px; background: rgba(217, 70, 239, 0.1); border: 1px solid rgba(217, 70, 239, 0.2); color: #F3E8FF; font-size: 11px; font-family: 'JetBrains Mono', monospace; transition: all 0.2s; }
+  .copy-btn:hover { background: rgba(217, 70, 239, 0.2); }
+  .copy-btn.copied { background: rgba(34, 197, 94, 0.15); border-color: rgba(34, 197, 94, 0.3); color: rgb(134, 239, 172); }
+
+  .rank-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 14px; border-radius: 999px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    background: linear-gradient(135deg, rgba(217, 70, 239, 0.2), rgba(168, 85, 247, 0.08));
+    border: 1px solid rgba(217, 70, 239, 0.4);
+    color: #F3E8FF;
+  }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #06030E; }
+  ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #A21CAF, #581C87); border-radius: 4px; }
+
+  /* QR placeholder */
+  .qr-box {
+    width: 160px; height: 160px;
+    background: #FFF;
+    padding: 12px;
+    border-radius: 16px;
+    box-shadow: 0 0 40px rgba(217, 70, 239, 0.3);
+  }
+
+  /* =========== COMING SOON BANNER (dashboard) =========== */
+  .cs-banner {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: linear-gradient(90deg, rgba(217, 70, 239, 0.18) 0%, rgba(124, 58, 237, 0.12) 100%);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(217, 70, 239, 0.3);
+    box-shadow: 0 4px 30px rgba(217, 70, 239, 0.15);
+  }
+  .cs-banner-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .cs-banner .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(6, 3, 14, 0.5);
+    border: 1px solid rgba(217, 70, 239, 0.4);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: #F3E8FF;
+    text-transform: uppercase;
+  }
+  .cs-banner .pill .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #D946EF;
+    box-shadow: 0 0 8px rgba(217, 70, 239, 0.8);
+    animation: cs-pulse-banner 1.6s ease-in-out infinite;
+  }
+  @keyframes cs-pulse-banner {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.4); }
+  }
+  .cs-banner .msg {
+    font-size: 13px;
+    color: #F3E8FF;
+    font-weight: 300;
+  }
+  .cs-banner .msg b {
+    font-weight: 500;
+  }
+  .cs-banner .back-link {
+    margin-left: auto;
+    font-size: 12px;
+    color: rgba(243, 232, 255, 0.7);
+    text-decoration: underline;
+    text-decoration-color: rgba(243, 232, 255, 0.3);
+    text-underline-offset: 4px;
+    transition: color 0.2s;
+  }
+  .cs-banner .back-link:hover { color: #D946EF; }
+
+  /* Затемнение основного контента — пользователь видит макет, но не может действовать */
+  .cs-content-locked {
+    position: relative;
+  }
+  .cs-content-locked > * {
+    opacity: 0.55;
+    pointer-events: none;
+    user-select: none;
+  }
+  .cs-content-locked::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 0%, rgba(6, 3, 14, 0.4) 60%, rgba(6, 3, 14, 0.7) 100%);
+    pointer-events: none;
+    z-index: 50;
+  }
+
+
+  /* ============== MOBILE DASHBOARD ============== */
+  @media (max-width: 767px) {
+    aside { display: none !important; }
+    .grid.lg\:grid-cols-\[260px_1fr\] { grid-template-columns: 1fr !important; }
+    nav { padding: 0.625rem 0.75rem !important; }
+    .liquid-glass, .liquid-glass-featured { padding: 1.25rem !important; }
+    .cs-banner-inner { flex-direction: column; text-align: center; gap: 8px; padding: 10px 16px; }
+    .cs-banner .back-link { margin-left: 0; }
+    .grid.sm\:grid-cols-2 { grid-template-columns: 1fr !important; }
+    table { font-size: 12px; }
+    th, td { padding: 10px 8px; }
+  }
+
+</style>
+</head>
+<body class="grain">
+
+<!-- Кастомный курсор отключён -->
+
+<canvas class="webgl-bg" id="webglBg"></canvas>
+
+<svg width="0" height="0" style="position: absolute;">
+  <defs>
+    <symbol id="nerest-logo" viewBox="0 0 200 200">
+      <g stroke="#D946EF" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" opacity="0.6">
+        <path d="M 45 35 L 45 165 Q 45 175, 55 175 L 55 175 Q 65 175, 65 165 L 65 70" />
+        <path d="M 65 70 L 135 135" />
+        <path d="M 155 165 L 155 35 Q 155 25, 145 25 L 145 25 Q 135 25, 135 35 L 135 135" />
+        <path d="M 135 35 L 155 75 L 115 75 Z" />
+      </g>
+      <g stroke="#FFFFFF" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M 45 35 L 45 165 Q 45 175, 55 175 L 55 175 Q 65 175, 65 165 L 65 70" />
+        <path d="M 65 70 L 135 135" />
+        <path d="M 155 165 L 155 35 Q 155 25, 145 25 L 145 25 Q 135 25, 135 35 L 135 135" />
+        <path d="M 135 35 L 155 75 L 115 75 Z" />
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="content-layer min-h-screen">
+
+  <!-- TOP NAV -->
+  <nav class="w-full px-6 md:px-8 py-5 flex items-center justify-between gap-4 border-b border-white/5">
+    <a href="index.html" class="flex items-center gap-3 group" data-cursor="hover">
+      <svg width="30" height="30" class="nerest-logo"><use href="#nerest-logo"/></svg>
+      <div class="flex flex-col">
+        <span class="font-display text-lg tracking-tight font-light leading-none">NEREST</span>
+        <span class="font-mono text-[8px] tracking-[0.3em] text-plum-400/60 mt-0.5">PRECISION FISHING TOOLKIT</span>
+      </div>
+    </a>
+    <div class="flex items-center gap-2">
+      <div class="switch-pill" id="langSwitch">
+        <button data-lang="ru" class="active">RU</button>
+        <button data-lang="en">EN</button>
+      </div>
+      <div class="switch-pill hidden sm:inline-flex" id="currencySwitch">
+        <button data-currency="USD" class="active">$</button>
+        <button data-currency="EUR">€</button>
+        <button data-currency="RUB">₽</button>
+      </div>
+      <div class="hidden md:flex items-center gap-2 ml-2 px-3 py-1.5 rounded-full" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(192, 132, 252, 0.15);">
+        <div class="w-7 h-7 rounded-full bg-gradient-to-br from-neon-400 to-plum-700 flex items-center justify-center text-xs font-mono text-white">A7</div>
+        <span class="text-sm font-light text-white/80" data-user-name>angler_47</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- COMING SOON BANNER -->
+  <div class="cs-banner">
+    <div class="cs-banner-inner">
+      <span class="pill">
+        <span class="dot"></span>
+        <span data-i18n="cs_banner_pill">В РАЗРАБОТКЕ</span>
+      </span>
+      <span class="msg">
+        <b data-i18n="cs_banner_msg_b">Личный кабинет и реферальная программа</b>
+        <span data-i18n="cs_banner_msg_t"> · запустится совсем скоро. Это превью интерфейса.</span>
+      </span>
+      <a href="index.html" class="back-link" data-i18n="cs_banner_back">← Вернуться на сайт</a>
+    </div>
+  </div>
+
+  <!-- BODY: SIDEBAR + CONTENT -->
+  <div class="max-w-7xl mx-auto px-6 md:px-8 py-8 grid lg:grid-cols-[260px_1fr] gap-8 cs-content-locked">
+
+    <!-- SIDEBAR -->
+    <aside class="lg:sticky lg:top-8 self-start">
+      <div class="liquid-glass p-3 mb-4">
+        <button class="side-nav-item w-full active" data-page="overview" data-cursor="hover">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span data-i18n="dash_nav_overview">Главная</span>
+        </button>
+        <button class="side-nav-item w-full" data-page="referrals" data-cursor="hover">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span data-i18n="dash_nav_referrals">Рефералы</span>
+        </button>
+        <button class="side-nav-item w-full" data-page="keys" data-cursor="hover">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          <span data-i18n="dash_nav_keys">Ключи рефов</span>
+        </button>
+        <button class="side-nav-item w-full" data-page="mykeys" data-cursor="hover">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"/></svg>
+          <span data-i18n="dash_nav_mykeys">Мои ключи</span>
+        </button>
+        <button class="side-nav-item w-full" data-page="payouts" data-cursor="hover">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <span data-i18n="dash_nav_payouts">Выплаты</span>
+        </button>
+        <button class="side-nav-item w-full" data-page="kit" data-cursor="hover">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span data-i18n="dash_nav_kit">Маркетинг-кит</span>
+        </button>
+      </div>
+
+      <a href="index.html" class="side-nav-item w-full" data-cursor="hover">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        <span data-i18n="dash_nav_back">К сайту</span>
+      </a>
+    </aside>
+
+    <!-- CONTENT -->
+    <main>
+
+      <!-- ============ OVERVIEW ============ -->
+      <div class="page active" data-page-content="overview">
+        <div class="mb-8 flex items-end justify-between flex-wrap gap-4">
+          <div>
+            <div class="eyebrow mb-3">/ <span data-i18n="dash_overview_eyebrow">личный кабинет</span></div>
+            <h1 class="display-heading text-[clamp(32px,4vw,52px)]">
+              <span data-i18n="dash_overview_hi">Здравствуй,</span>
+              <span class="italic font-extralight gradient-text" data-user-name>angler_47</span>.
+            </h1>
+          </div>
+          <div class="rank-badge">
+            <span class="w-2 h-2 rounded-full bg-neon-400 animate-pulse"></span>
+            <span data-i18n="rank_label">УРОВЕНЬ</span> · <span id="currentRankName">TRACKER</span>
+          </div>
+        </div>
+
+        <!-- Rank progress -->
+        <div class="liquid-glass-featured p-6 md:p-8 mb-6">
+          <div class="flex items-start justify-between mb-6 flex-wrap gap-4">
+            <div>
+              <div class="eyebrow mb-2">/ <span data-i18n="rank_progress_eyebrow">прогресс уровня</span></div>
+              <div class="flex items-baseline gap-3">
+                <span class="font-display text-5xl tabular" id="currentRefs">37</span>
+                <span class="text-white/40 text-sm font-mono">/ <span id="nextRankAt">50</span> <span data-i18n="dash_refs_word">рефералов</span></span>
+              </div>
+              <p class="text-xs text-white/50 font-light mt-2">
+                <span data-i18n="rank_to_next_1">До уровня</span>
+                <span class="text-neon-400 font-mono" id="nextRankName">PREDATOR</span>
+                — <span data-i18n="rank_to_next_2">осталось</span>
+                <span class="tabular text-plum-200" id="refsToNext">13</span>
+                <span data-i18n="dash_refs_word_short">рефералов</span>
+              </p>
+            </div>
+            <div class="text-right">
+              <div class="font-display text-4xl gradient-text" id="currentRate">10<span class="text-2xl">%</span></div>
+              <div class="text-xs font-mono text-white/40 mt-1" data-i18n="rank_current_rate">с каждой продажи</div>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill" style="width: 74%;"></div>
+          </div>
+          <div class="flex justify-between mt-3 text-[10px] font-mono text-white/30">
+            <span>SCOUT · 5%</span>
+            <span class="text-plum-300">TRACKER · 10%</span>
+            <span>PREDATOR · 15%</span>
+            <span>APEX · 20%</span>
+          </div>
+        </div>
+
+        <!-- Stat cards -->
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <div class="liquid-glass p-5">
+            <div class="eyebrow mb-2" data-i18n="stat_balance">баланс</div>
+            <div class="font-display text-3xl tabular gradient-text" data-stat="balance">$237</div>
+            <div class="text-[10px] font-mono text-white/30 mt-2" data-i18n="stat_balance_sub">доступно к выводу</div>
+          </div>
+          <div class="liquid-glass p-5">
+            <div class="eyebrow mb-2" data-i18n="stat_total_earned">всего заработано</div>
+            <div class="font-display text-3xl tabular text-white/90" data-stat="totalEarned">$1 048</div>
+            <div class="text-[10px] font-mono text-white/30 mt-2" data-i18n="stat_total_sub">за всё время</div>
+          </div>
+          <div class="liquid-glass p-5">
+            <div class="eyebrow mb-2" data-i18n="stat_refs_this_month">рефов за 30 дней</div>
+            <div class="font-display text-3xl tabular text-white/90"><span id="refsLast30">6</span></div>
+            <div class="text-[10px] font-mono text-white/30 mt-2"><span data-i18n="stat_bonus_keys_pace">→ ключ на 3 дня</span></div>
+          </div>
+          <div class="liquid-glass p-5">
+            <div class="eyebrow mb-2" data-i18n="stat_active_keys">активные ключи рефов</div>
+            <div class="font-display text-3xl tabular text-white/90">29</div>
+            <div class="text-[10px] font-mono text-white/30 mt-2" data-i18n="stat_keys_sub">приносят %</div>
+          </div>
+        </div>
+
+        <!-- Promo block -->
+        <div class="liquid-glass p-6 md:p-8 mb-6">
+          <div class="grid md:grid-cols-2 gap-6 items-center">
+            <div>
+              <div class="eyebrow mb-3">/ <span data-i18n="promo_eyebrow">твой промокод</span></div>
+              <div class="flex items-center gap-3 flex-wrap">
+                <code class="font-mono text-3xl md:text-4xl tracking-widest text-plum-100" id="userPromoCode">NEREST-A7K9</code>
+                <button class="copy-btn" data-copy="NEREST-A7K9" data-cursor="hover">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span data-i18n="copy">КОПИРОВАТЬ</span>
+                </button>
+              </div>
+              <p class="text-xs text-white/40 font-light mt-3" data-i18n="promo_desc">Реферал получает −7% при покупке. Ты получаешь 10% с продажи + бонусный ключ.</p>
+            </div>
+            <div>
+              <div class="eyebrow mb-3">/ <span data-i18n="reflink_eyebrow">реферальная ссылка</span></div>
+              <div class="flex items-center gap-2">
+                <input readonly value="https://nerest.app/?ref=A7K9" class="flex-1 px-3 py-2 rounded-lg text-xs font-mono text-white/80" style="background: rgba(6,3,14,0.5); border: 1px solid rgba(192,132,252,0.15);">
+                <button class="copy-btn" data-copy="https://nerest.app/?ref=A7K9" data-cursor="hover">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+              </div>
+              <p class="text-xs text-white/40 font-light mt-3" data-i18n="reflink_desc">Cookie ставится на 30 дней — учёт работает даже если человек купит позже.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Latest activity -->
+        <div class="liquid-glass p-6 md:p-8">
+          <div class="flex items-center justify-between mb-5">
+            <h3 class="font-display text-xl" data-i18n="latest_activity">Последняя активность</h3>
+            <button class="text-xs font-mono text-plum-300/70 hover:text-neon-400 transition" data-cursor="hover" data-nav-to="referrals">
+              <span data-i18n="see_all">СМОТРЕТЬ ВСЁ</span> →
+            </button>
+          </div>
+          <div class="space-y-2" id="latestActivity"></div>
+        </div>
+      </div>
+
+      <!-- ============ REFERRALS ============ -->
+      <div class="page" data-page-content="referrals">
+        <div class="mb-8">
+          <div class="eyebrow mb-3">/ <span data-i18n="referrals_eyebrow">мои рефералы</span></div>
+          <h1 class="display-heading text-[clamp(28px,3.5vw,44px)]">
+            <span data-i18n="referrals_title">Список приведённых</span>
+            <span class="italic font-extralight gradient-text">·</span>
+            <span class="tabular text-plum-200" id="totalRefsCount">37</span>
+          </h1>
+        </div>
+
+        <!-- Filters -->
+        <div class="flex items-center gap-2 mb-6 flex-wrap">
+          <button class="tab-btn active" data-filter="all" data-cursor="hover" data-i18n="filter_all">Все</button>
+          <button class="tab-btn" data-filter="active" data-cursor="hover" data-i18n="filter_active">Активные</button>
+          <button class="tab-btn" data-filter="expired" data-cursor="hover" data-i18n="filter_expired">Истекшие</button>
+        </div>
+
+        <div class="liquid-glass overflow-hidden">
+          <div class="overflow-x-auto">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="tbl_promo">ПРОМОКОД</th>
+                  <th data-i18n="tbl_joined">ПРИВЕДЁН</th>
+                  <th data-i18n="tbl_tier">ТАРИФ</th>
+                  <th data-i18n="tbl_period">ПЕРИОД</th>
+                  <th data-i18n="tbl_paid">ОПЛАТИЛ</th>
+                  <th data-i18n="tbl_my_share">МНЕ</th>
+                  <th data-i18n="tbl_status">СТАТУС</th>
+                </tr>
+              </thead>
+              <tbody id="referralsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ KEYS OF REFS ============ -->
+      <div class="page" data-page-content="keys">
+        <div class="mb-8">
+          <div class="eyebrow mb-3">/ <span data-i18n="keys_eyebrow">ключи приведённых рефералов</span></div>
+          <h1 class="display-heading text-[clamp(28px,3.5vw,44px)]">
+            <span data-i18n="keys_title_a">Активные подписки</span>
+            <span class="italic font-extralight gradient-text" data-i18n="keys_title_b">твоих рефералов.</span>
+          </h1>
+          <p class="text-sm text-white/50 font-light max-w-2xl mt-3" data-i18n="keys_desc">
+            Здесь видны все ключи, которые сейчас действуют у людей, пришедших по твоему промокоду или ссылке. Когда они продлевают подписку — ты снова получаешь процент.
+          </p>
+        </div>
+
+        <!-- Quick stats -->
+        <div class="grid sm:grid-cols-3 gap-4 mb-6">
+          <div class="liquid-glass p-5">
+            <div class="eyebrow mb-2" data-i18n="keys_stat_active">активных сейчас</div>
+            <div class="font-display text-3xl tabular gradient-text">29</div>
+          </div>
+          <div class="liquid-glass p-5">
+            <div class="eyebrow mb-2" data-i18n="keys_stat_expiring">истекают за 7 дней</div>
+            <div class="font-display text-3xl tabular text-white/90">4</div>
+          </div>
+          <div class="liquid-glass p-5">
+            <div class="eyebrow mb-2" data-i18n="keys_stat_renewed">продлили хотя бы раз</div>
+            <div class="font-display text-3xl tabular text-white/90">19</div>
+          </div>
+        </div>
+
+        <div class="liquid-glass overflow-hidden">
+          <div class="overflow-x-auto">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="tbl_ref">РЕФЕРАЛ</th>
+                  <th data-i18n="tbl_key">КЛЮЧ</th>
+                  <th data-i18n="tbl_tier">ТАРИФ</th>
+                  <th data-i18n="tbl_activated">АКТИВИРОВАН</th>
+                  <th data-i18n="tbl_expires">ИСТЕКАЕТ</th>
+                  <th data-i18n="tbl_renewals">ПРОДЛЕНИЙ</th>
+                  <th data-i18n="tbl_status">СТАТУС</th>
+                </tr>
+              </thead>
+              <tbody id="keysTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ MY KEYS ============ -->
+      <div class="page" data-page-content="mykeys">
+        <div class="mb-8">
+          <div class="eyebrow mb-3">/ <span data-i18n="mykeys_eyebrow">мои бонусные ключи</span></div>
+          <h1 class="display-heading text-[clamp(28px,3.5vw,44px)]">
+            <span data-i18n="mykeys_title_a">Ключи, выданные</span>
+            <span class="italic font-extralight gradient-text" data-i18n="mykeys_title_b">за приведённых рефералов.</span>
+          </h1>
+        </div>
+
+        <div class="liquid-glass-featured p-6 md:p-8 mb-6">
+          <div class="grid md:grid-cols-3 gap-6">
+            <div>
+              <div class="eyebrow mb-2" data-i18n="mykeys_pace_label">ТЕМП ПРИВЛЕЧЕНИЯ</div>
+              <div class="font-display text-3xl mb-1"><span id="paceCount">6</span> <span class="text-base text-white/40">/ <span data-i18n="per_month">мес</span></span></div>
+              <div class="text-xs text-neon-400 font-mono" id="paceLabel">СРЕДНИЙ ТЕМП → 3 ДНЯ</div>
+            </div>
+            <div>
+              <div class="eyebrow mb-2" data-i18n="mykeys_received">ПОЛУЧЕНО КЛЮЧЕЙ</div>
+              <div class="font-display text-3xl mb-1">14</div>
+              <div class="text-xs text-white/40 font-mono" data-i18n="mykeys_received_sub">за всё время</div>
+            </div>
+            <div>
+              <div class="eyebrow mb-2" data-i18n="mykeys_total_days">ОБЩИЙ СРОК</div>
+              <div class="font-display text-3xl mb-1">42 <span class="text-base text-white/40" data-i18n="days_word">дня</span></div>
+              <div class="text-xs text-white/40 font-mono" data-i18n="mykeys_used_days">из них использовано 31</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="liquid-glass overflow-hidden">
+          <div class="overflow-x-auto">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="tbl_key">КЛЮЧ</th>
+                  <th data-i18n="tbl_tier">ТАРИФ</th>
+                  <th data-i18n="tbl_duration">СРОК</th>
+                  <th data-i18n="tbl_earned_for">ЗА КОГО</th>
+                  <th data-i18n="tbl_received">ПОЛУЧЕН</th>
+                  <th data-i18n="tbl_status">СТАТУС</th>
+                </tr>
+              </thead>
+              <tbody id="myKeysTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ PAYOUTS ============ -->
+      <div class="page" data-page-content="payouts">
+        <div class="mb-8 flex items-end justify-between flex-wrap gap-4">
+          <div>
+            <div class="eyebrow mb-3">/ <span data-i18n="payouts_eyebrow">выплаты</span></div>
+            <h1 class="display-heading text-[clamp(28px,3.5vw,44px)]">
+              <span data-i18n="payouts_title">Баланс и история.</span>
+            </h1>
+          </div>
+        </div>
+
+        <div class="liquid-glass-featured p-6 md:p-10 mb-6">
+          <div class="grid md:grid-cols-2 gap-8 items-end">
+            <div>
+              <div class="eyebrow mb-3">/ <span data-i18n="payouts_available">доступно к выводу</span></div>
+              <div class="font-display text-[clamp(48px,7vw,90px)] tabular gradient-text leading-none mb-2" data-stat="balance">$237</div>
+              <div class="text-xs text-white/40 font-mono" data-i18n="payouts_min">минималка для вывода — $20</div>
+            </div>
+            <div class="flex flex-col gap-3">
+              <button class="btn-primary px-6 py-4 rounded-xl font-medium flex items-center justify-center gap-2" data-cursor="hover" id="withdrawBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span data-i18n="payouts_withdraw">Запросить вывод</span>
+              </button>
+              <p class="text-xs text-white/40 font-light text-center" data-i18n="payouts_methods">USDT (TRC-20, ERC-20) · Карта Visa/MC/МИР</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-3 gap-4 mb-8">
+          <div class="liquid-glass p-5">
+            <div class="eyebrow mb-2" data-i18n="payouts_paid_out">всего выплачено</div>
+            <div class="font-display text-2xl tabular text-white/90" data-stat="totalPaidOut">$811</div>
+          </div>
+          <div class="liquid-glass p-5">
+            <div class="eyebrow mb-2" data-i18n="payouts_pending">в обработке</div>
+            <div class="font-display text-2xl tabular text-white/90" data-stat="pending">$0</div>
+          </div>
+          <div class="liquid-glass p-5">
+            <div class="eyebrow mb-2" data-i18n="payouts_last_date">последняя выплата</div>
+            <div class="font-display text-2xl text-white/90">12.05</div>
+          </div>
+        </div>
+
+        <h3 class="font-display text-xl mb-5" data-i18n="payouts_history">История выплат</h3>
+        <div class="liquid-glass overflow-hidden">
+          <div class="overflow-x-auto">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="tbl_date">ДАТА</th>
+                  <th data-i18n="tbl_amount">СУММА</th>
+                  <th data-i18n="tbl_method">МЕТОД</th>
+                  <th data-i18n="tbl_address">КУДА</th>
+                  <th data-i18n="tbl_status">СТАТУС</th>
+                </tr>
+              </thead>
+              <tbody id="payoutsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ MARKETING KIT ============ -->
+      <div class="page" data-page-content="kit">
+        <div class="mb-8">
+          <div class="eyebrow mb-3">/ <span data-i18n="kit_eyebrow">маркетинг-кит</span></div>
+          <h1 class="display-heading text-[clamp(28px,3.5vw,44px)]">
+            <span data-i18n="kit_title_a">Готовые материалы</span>
+            <span class="italic font-extralight gradient-text" data-i18n="kit_title_b">для продвижения.</span>
+          </h1>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6 mb-6">
+          <div class="liquid-glass p-6">
+            <div class="eyebrow mb-4">/ <span data-i18n="kit_qr">qr-код</span></div>
+            <div class="flex items-center gap-6">
+              <div class="qr-box flex-shrink-0">
+                <svg viewBox="0 0 100 100" width="100%" height="100%">
+                  <!-- упрощённый QR-плейсхолдер -->
+                  <rect width="100" height="100" fill="#FFFFFF"/>
+                  <g fill="#06030E">
+                    <rect x="10" y="10" width="20" height="20"/><rect x="70" y="10" width="20" height="20"/><rect x="10" y="70" width="20" height="20"/>
+                    <rect x="15" y="15" width="10" height="10" fill="#FFFFFF"/><rect x="75" y="15" width="10" height="10" fill="#FFFFFF"/><rect x="15" y="75" width="10" height="10" fill="#FFFFFF"/>
+                    <rect x="40" y="10" width="5" height="5"/><rect x="50" y="10" width="5" height="5"/><rect x="60" y="15" width="5" height="5"/>
+                    <rect x="40" y="25" width="5" height="5"/><rect x="55" y="30" width="10" height="5"/><rect x="40" y="40" width="20" height="5"/>
+                    <rect x="10" y="40" width="5" height="5"/><rect x="20" y="45" width="10" height="10"/><rect x="35" y="55" width="5" height="5"/>
+                    <rect x="50" y="50" width="5" height="10"/><rect x="60" y="55" width="10" height="5"/><rect x="75" y="40" width="5" height="15"/>
+                    <rect x="40" y="65" width="5" height="10"/><rect x="55" y="65" width="15" height="5"/><rect x="75" y="65" width="5" height="20"/>
+                    <rect x="60" y="80" width="5" height="10"/><rect x="40" y="85" width="10" height="5"/>
+                  </g>
+                </svg>
+              </div>
+              <div>
+                <p class="text-sm text-white/70 font-light leading-relaxed mb-3" data-i18n="kit_qr_desc">QR-код твоей реферальной ссылки. Можно вставлять в стримы, оверлеи, видео-описания.</p>
+                <button class="btn-ghost px-4 py-2 rounded-lg text-xs" data-cursor="hover" data-i18n="kit_download">
+                  СКАЧАТЬ PNG
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="liquid-glass p-6">
+            <div class="eyebrow mb-4">/ <span data-i18n="kit_share">прямые ссылки</span></div>
+            <div class="space-y-3">
+              <button class="w-full text-left px-4 py-3 rounded-xl flex items-center gap-3 transition" style="background: rgba(36, 161, 222, 0.08); border: 1px solid rgba(36, 161, 222, 0.2);" data-cursor="hover">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="color: #24A1DE;"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+                <div class="flex-1">
+                  <div class="text-sm font-medium text-white/90">Telegram</div>
+                  <div class="text-[10px] font-mono text-white/40" data-i18n="kit_share_tg">Готовый пост с текстом</div>
+                </div>
+              </button>
+              <button class="w-full text-left px-4 py-3 rounded-xl flex items-center gap-3 transition" style="background: rgba(88, 101, 242, 0.08); border: 1px solid rgba(88, 101, 242, 0.2);" data-cursor="hover">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="color: #5865F2;"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+                <div class="flex-1">
+                  <div class="text-sm font-medium text-white/90">Discord</div>
+                  <div class="text-[10px] font-mono text-white/40" data-i18n="kit_share_dc">Embed-карточка с твоим кодом</div>
+                </div>
+              </button>
+              <button class="w-full text-left px-4 py-3 rounded-xl flex items-center gap-3 transition" style="background: rgba(217, 70, 239, 0.08); border: 1px solid rgba(217, 70, 239, 0.2);" data-cursor="hover">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: #D946EF;"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                <div class="flex-1">
+                  <div class="text-sm font-medium text-white/90" data-i18n="kit_share_native">Скопировать ссылку</div>
+                  <div class="text-[10px] font-mono text-white/40">https://nerest.app/?ref=A7K9</div>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ready-made copy -->
+        <div class="liquid-glass p-6 md:p-8">
+          <div class="eyebrow mb-4">/ <span data-i18n="kit_copy_eyebrow">готовые тексты</span></div>
+          <div class="space-y-4">
+            <div class="p-4 rounded-xl" style="background: rgba(6,3,14,0.5); border: 1px solid rgba(192,132,252,0.1);">
+              <div class="text-xs font-mono text-plum-300/60 mb-2 uppercase tracking-widest" data-i18n="kit_text_short_label">Короткий текст для Telegram</div>
+              <p class="text-sm font-light text-white/80 leading-relaxed" data-i18n="kit_text_short">
+                NEREST — профессиональный софт для Russian Fishing 4. По моему промокоду NEREST-A7K9 — скидка 7% на любой тариф. Лично пользуюсь, не пожалеешь: https://nerest.app/?ref=A7K9
+              </p>
+              <button class="copy-btn mt-3" data-cursor="hover" data-i18n="copy">КОПИРОВАТЬ</button>
+            </div>
+            <div class="p-4 rounded-xl" style="background: rgba(6,3,14,0.5); border: 1px solid rgba(192,132,252,0.1);">
+              <div class="text-xs font-mono text-plum-300/60 mb-2 uppercase tracking-widest" data-i18n="kit_text_long_label">Развёрнутый пост</div>
+              <p class="text-sm font-light text-white/80 leading-relaxed whitespace-pre-line" data-i18n="kit_text_long">Устал залипать на удочке часами без улова? NEREST — это набор модулей для RF4, который превращает рыбалку в управляемый процесс: автоматическая стабилизация физики, аналитика среды в реальном времени, ускоренная навигация по карте.
+
+Тарифы от 1 дня (попробовать) до года. По коду NEREST-A7K9 — скидка 7%.
+
+Подробнее: https://nerest.app/?ref=A7K9</p>
+              <button class="copy-btn mt-3" data-cursor="hover" data-i18n="copy">КОПИРОВАТЬ</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 z-[10000] opacity-0 transition-opacity duration-300 pointer-events-none">
+  <div class="liquid-glass-featured px-5 py-3 text-sm text-white/90 font-light"></div>
+</div>
+
+<!-- WITHDRAW MODAL -->
+<div id="withdrawModal" class="fixed inset-0 z-[10000] hidden items-center justify-center p-6" style="background: rgba(6, 3, 14, 0.85); backdrop-filter: blur(20px);">
+  <div class="liquid-glass-featured p-8 md:p-10 max-w-md w-full">
+    <div class="eyebrow mb-4">/ <span data-i18n="modal_withdraw">запрос на вывод</span></div>
+    <h3 class="font-display text-2xl mb-6" data-i18n="modal_withdraw_title">Куда отправить $237?</h3>
+
+    <div class="space-y-3 mb-6">
+      <label class="flex items-center gap-3 p-4 rounded-xl cursor-pointer transition" style="background: rgba(6,3,14,0.5); border: 1px solid rgba(192,132,252,0.15);" data-cursor="hover">
+        <input type="radio" name="withdraw_method" value="usdt_trc20" class="accent-neon-400" checked>
+        <div class="flex-1">
+          <div class="text-sm font-medium text-white/90">USDT · TRC-20</div>
+          <div class="text-[10px] font-mono text-white/40" data-i18n="modal_no_fee">Без комиссии · 1-3 минуты</div>
+        </div>
+      </label>
+      <label class="flex items-center gap-3 p-4 rounded-xl cursor-pointer transition" style="background: rgba(6,3,14,0.5); border: 1px solid rgba(192,132,252,0.15);" data-cursor="hover">
+        <input type="radio" name="withdraw_method" value="usdt_erc20" class="accent-neon-400">
+        <div class="flex-1">
+          <div class="text-sm font-medium text-white/90">USDT · ERC-20</div>
+          <div class="text-[10px] font-mono text-white/40" data-i18n="modal_eth_fee">Комиссия сети Ethereum</div>
+        </div>
+      </label>
+      <label class="flex items-center gap-3 p-4 rounded-xl cursor-pointer transition" style="background: rgba(6,3,14,0.5); border: 1px solid rgba(192,132,252,0.15);" data-cursor="hover">
+        <input type="radio" name="withdraw_method" value="card" class="accent-neon-400">
+        <div class="flex-1">
+          <div class="text-sm font-medium text-white/90" data-i18n="modal_card">Карта</div>
+          <div class="text-[10px] font-mono text-white/40">Visa · MasterCard · МИР</div>
+        </div>
+      </label>
+    </div>
+
+    <input type="text" placeholder="TRC-20 адрес кошелька" class="w-full px-4 py-3 rounded-xl text-sm font-mono mb-3" style="background: rgba(6,3,14,0.5); border: 1px solid rgba(192,132,252,0.15); color: #F3E8FF;">
+
+    <div class="flex gap-3">
+      <button class="btn-ghost flex-1 py-3 rounded-xl text-sm" id="cancelWithdraw" data-cursor="hover" data-i18n="modal_cancel">Отмена</button>
+      <button class="btn-primary flex-1 py-3 rounded-xl text-sm" data-cursor="hover" data-i18n="modal_confirm">Подтвердить вывод</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DATA & LOGIC ============ -->
+<script>
+  // ---------- I18N ----------
+  const i18n = {
+    ru: {
+      cs_banner_pill: 'В РАЗРАБОТКЕ',
+      cs_banner_msg_b: 'Личный кабинет и реферальная программа',
+      cs_banner_msg_t: ' · запустится совсем скоро. Это превью интерфейса.',
+      cs_banner_back: '← Вернуться на сайт',
+      dash_nav_overview: 'Главная', dash_nav_referrals: 'Рефералы', dash_nav_keys: 'Ключи рефов',
+      dash_nav_mykeys: 'Мои ключи', dash_nav_payouts: 'Выплаты', dash_nav_kit: 'Маркетинг-кит',
+      dash_nav_back: 'К сайту',
+      dash_overview_eyebrow: 'личный кабинет', dash_overview_hi: 'Здравствуй,',
+      rank_label: 'УРОВЕНЬ', rank_progress_eyebrow: 'прогресс уровня',
+      rank_to_next_1: 'До уровня', rank_to_next_2: '— осталось',
+      dash_refs_word: 'рефералов', dash_refs_word_short: 'рефералов',
+      rank_current_rate: 'с каждой продажи',
+      stat_balance: 'баланс', stat_balance_sub: 'доступно к выводу',
+      stat_total_earned: 'всего заработано', stat_total_sub: 'за всё время',
+      stat_refs_this_month: 'рефов за 30 дней', stat_bonus_keys_pace: '→ ключ на 3 дня',
+      stat_active_keys: 'активные ключи рефов', stat_keys_sub: 'приносят %',
+      promo_eyebrow: 'твой промокод', promo_desc: 'Реферал получает −7% при покупке. Ты получаешь 10% с продажи + бонусный ключ.',
+      reflink_eyebrow: 'реферальная ссылка', reflink_desc: 'Cookie ставится на 30 дней — учёт работает даже если человек купит позже.',
+      copy: 'КОПИРОВАТЬ', copied: 'СКОПИРОВАНО',
+      latest_activity: 'Последняя активность', see_all: 'СМОТРЕТЬ ВСЁ',
+      referrals_eyebrow: 'мои рефералы', referrals_title: 'Список приведённых',
+      filter_all: 'Все', filter_active: 'Активные', filter_expired: 'Истекшие',
+      tbl_promo: 'ПРОМОКОД', tbl_joined: 'ПРИВЕДЁН', tbl_tier: 'ТАРИФ', tbl_period: 'ПЕРИОД',
+      tbl_paid: 'ОПЛАТИЛ', tbl_my_share: 'МНЕ', tbl_status: 'СТАТУС',
+      tbl_ref: 'РЕФЕРАЛ', tbl_key: 'КЛЮЧ', tbl_activated: 'АКТИВИРОВАН',
+      tbl_expires: 'ИСТЕКАЕТ', tbl_renewals: 'ПРОДЛЕНИЙ',
+      tbl_duration: 'СРОК', tbl_earned_for: 'ЗА КОГО', tbl_received: 'ПОЛУЧЕН',
+      tbl_date: 'ДАТА', tbl_amount: 'СУММА', tbl_method: 'МЕТОД', tbl_address: 'КУДА',
+      keys_eyebrow: 'ключи приведённых рефералов',
+      keys_title_a: 'Активные подписки', keys_title_b: 'твоих рефералов.',
+      keys_desc: 'Здесь видны все ключи, которые сейчас действуют у людей, пришедших по твоему промокоду или ссылке. Когда они продлевают подписку — ты снова получаешь процент.',
+      keys_stat_active: 'активных сейчас', keys_stat_expiring: 'истекают за 7 дней', keys_stat_renewed: 'продлили хотя бы раз',
+      mykeys_eyebrow: 'мои бонусные ключи',
+      mykeys_title_a: 'Ключи, выданные', mykeys_title_b: 'за приведённых рефералов.',
+      mykeys_pace_label: 'ТЕМП ПРИВЛЕЧЕНИЯ', per_month: 'мес',
+      mykeys_received: 'ПОЛУЧЕНО КЛЮЧЕЙ', mykeys_received_sub: 'за всё время',
+      mykeys_total_days: 'ОБЩИЙ СРОК', days_word: 'дня', mykeys_used_days: 'из них использовано 31',
+      payouts_eyebrow: 'выплаты', payouts_title: 'Баланс и история.',
+      payouts_available: 'доступно к выводу', payouts_min: 'минималка для вывода — $20',
+      payouts_withdraw: 'Запросить вывод', payouts_methods: 'USDT (TRC-20, ERC-20) · Карта Visa/MC/МИР',
+      payouts_paid_out: 'всего выплачено', payouts_pending: 'в обработке', payouts_last_date: 'последняя выплата',
+      payouts_history: 'История выплат',
+      kit_eyebrow: 'маркетинг-кит', kit_title_a: 'Готовые материалы', kit_title_b: 'для продвижения.',
+      kit_qr: 'qr-код', kit_qr_desc: 'QR-код твоей реферальной ссылки. Можно вставлять в стримы, оверлеи, видео-описания.',
+      kit_download: 'СКАЧАТЬ PNG',
+      kit_share: 'прямые ссылки', kit_share_tg: 'Готовый пост с текстом', kit_share_dc: 'Embed-карточка с твоим кодом',
+      kit_share_native: 'Скопировать ссылку',
+      kit_copy_eyebrow: 'готовые тексты',
+      kit_text_short_label: 'Короткий текст для Telegram',
+      kit_text_short: 'NEREST — профессиональный софт для Russian Fishing 4. По моему промокоду NEREST-A7K9 — скидка 7% на любой тариф. Лично пользуюсь, не пожалеешь: https://nerest.app/?ref=A7K9',
+      kit_text_long_label: 'Развёрнутый пост',
+      kit_text_long: 'Устал залипать на удочке часами без улова? NEREST — это набор модулей для RF4, который превращает рыбалку в управляемый процесс: автоматическая стабилизация физики, аналитика среды в реальном времени, ускоренная навигация по карте.\n\nТарифы от 1 дня (попробовать) до года. По коду NEREST-A7K9 — скидка 7%.\n\nПодробнее: https://nerest.app/?ref=A7K9',
+      modal_withdraw: 'запрос на вывод', modal_withdraw_title: 'Куда отправить $237?',
+      modal_no_fee: 'Без комиссии · 1-3 минуты', modal_eth_fee: 'Комиссия сети Ethereum',
+      modal_card: 'Карта', modal_cancel: 'Отмена', modal_confirm: 'Подтвердить вывод',
+      tier_name_standard: 'Standard', tier_name_premium: 'Premium', tier_name_deluxe: 'Deluxe',
+      period_d1: '1 день', period_d3: '3 дня', period_d7: '7 дней', period_d14: '14 дней',
+      period_m1: '1 мес', period_m6: '6 мес', period_m12: '12 мес',
+      status_active: 'АКТИВЕН', status_expired: 'ИСТЁК', status_pending: 'ОБРАБОТКА', status_paid: 'ВЫПЛАЧЕНО',
+      activity_bought: 'купил', activity_paid_you: 'тебе',
+      pace_slow: 'МЕДЛЕННЫЙ ТЕМП → 1 ДЕНЬ',
+      pace_mid: 'СРЕДНИЙ ТЕМП → 3 ДНЯ',
+      pace_high: 'АКТИВНЫЙ ТЕМП → 7 ДНЕЙ',
+      pace_none: 'НИЖЕ 2 / МЕС → БЕЗ БОНУСА',
+      time_ago_min: 'мин назад', time_ago_hr: 'ч назад', time_ago_d: 'дн назад',
+    },
+    en: {
+      cs_banner_pill: 'IN DEVELOPMENT',
+      cs_banner_msg_b: 'Dashboard and referral program',
+      cs_banner_msg_t: ' · launching very soon. This is an interface preview.',
+      cs_banner_back: '← Back to site',
+      dash_nav_overview: 'Overview', dash_nav_referrals: 'Referrals', dash_nav_keys: 'Referral keys',
+      dash_nav_mykeys: 'My keys', dash_nav_payouts: 'Payouts', dash_nav_kit: 'Marketing kit',
+      dash_nav_back: 'Back to site',
+      dash_overview_eyebrow: 'dashboard', dash_overview_hi: 'Hello,',
+      rank_label: 'TIER', rank_progress_eyebrow: 'tier progress',
+      rank_to_next_1: 'To tier', rank_to_next_2: '— left',
+      dash_refs_word: 'referrals', dash_refs_word_short: 'referrals',
+      rank_current_rate: 'per sale',
+      stat_balance: 'balance', stat_balance_sub: 'available for withdrawal',
+      stat_total_earned: 'total earned', stat_total_sub: 'all time',
+      stat_refs_this_month: 'refs in 30 days', stat_bonus_keys_pace: '→ 3-day key',
+      stat_active_keys: 'active referral keys', stat_keys_sub: 'earning %',
+      promo_eyebrow: 'your promo code', promo_desc: 'Referrals get −7% off. You get 10% per sale + a bonus key.',
+      reflink_eyebrow: 'referral link', reflink_desc: 'Cookie lasts 30 days — tracking works even if they buy later.',
+      copy: 'COPY', copied: 'COPIED',
+      latest_activity: 'Latest activity', see_all: 'SEE ALL',
+      referrals_eyebrow: 'my referrals', referrals_title: 'List of referrals',
+      filter_all: 'All', filter_active: 'Active', filter_expired: 'Expired',
+      tbl_promo: 'PROMO', tbl_joined: 'JOINED', tbl_tier: 'PLAN', tbl_period: 'PERIOD',
+      tbl_paid: 'PAID', tbl_my_share: 'YOURS', tbl_status: 'STATUS',
+      tbl_ref: 'REFERRAL', tbl_key: 'KEY', tbl_activated: 'ACTIVATED',
+      tbl_expires: 'EXPIRES', tbl_renewals: 'RENEWALS',
+      tbl_duration: 'DURATION', tbl_earned_for: 'EARNED FOR', tbl_received: 'RECEIVED',
+      tbl_date: 'DATE', tbl_amount: 'AMOUNT', tbl_method: 'METHOD', tbl_address: 'ADDRESS',
+      keys_eyebrow: 'referral keys',
+      keys_title_a: 'Active subscriptions', keys_title_b: 'of your referrals.',
+      keys_desc: 'All keys currently active for people who joined via your code or link. When they renew — you get the % again.',
+      keys_stat_active: 'active now', keys_stat_expiring: 'expiring in 7 days', keys_stat_renewed: 'renewed at least once',
+      mykeys_eyebrow: 'my bonus keys',
+      mykeys_title_a: 'Keys awarded', mykeys_title_b: 'for referrals you brought.',
+      mykeys_pace_label: 'INVITE PACE', per_month: 'mo',
+      mykeys_received: 'KEYS RECEIVED', mykeys_received_sub: 'all time',
+      mykeys_total_days: 'TOTAL DURATION', days_word: 'days', mykeys_used_days: '31 days used',
+      payouts_eyebrow: 'payouts', payouts_title: 'Balance and history.',
+      payouts_available: 'available to withdraw', payouts_min: 'minimum withdrawal — $20',
+      payouts_withdraw: 'Request withdrawal', payouts_methods: 'USDT (TRC-20, ERC-20) · Visa/MC/МИР card',
+      payouts_paid_out: 'total paid out', payouts_pending: 'pending', payouts_last_date: 'last payout',
+      payouts_history: 'Payout history',
+      kit_eyebrow: 'marketing kit', kit_title_a: 'Ready-made materials', kit_title_b: 'for promotion.',
+      kit_qr: 'qr code', kit_qr_desc: 'QR code of your referral link. Use on streams, overlays, video descriptions.',
+      kit_download: 'DOWNLOAD PNG',
+      kit_share: 'direct links', kit_share_tg: 'Ready-made post with text', kit_share_dc: 'Embed card with your code',
+      kit_share_native: 'Copy the link',
+      kit_copy_eyebrow: 'ready-made copy',
+      kit_text_short_label: 'Short text for Telegram',
+      kit_text_short: 'NEREST — professional software for Russian Fishing 4. Use my code NEREST-A7K9 for −7% off any plan. I use it personally: https://nerest.app/?ref=A7K9',
+      kit_text_long_label: 'Long post',
+      kit_text_long: 'Tired of hours on the rod with no catch? NEREST is a module suite for RF4 that turns fishing into a controlled process: automatic physics stabilization, real-time environment analytics, accelerated map navigation.\n\nPlans from 1 day (trial) to a year. Use code NEREST-A7K9 for −7% off.\n\nDetails: https://nerest.app/?ref=A7K9',
+      modal_withdraw: 'withdrawal request', modal_withdraw_title: 'Where to send $237?',
+      modal_no_fee: 'No fee · 1–3 minutes', modal_eth_fee: 'Ethereum network fee',
+      modal_card: 'Card', modal_cancel: 'Cancel', modal_confirm: 'Confirm withdrawal',
+      tier_name_standard: 'Standard', tier_name_premium: 'Premium', tier_name_deluxe: 'Deluxe',
+      period_d1: '1 day', period_d3: '3 days', period_d7: '7 days', period_d14: '14 days',
+      period_m1: '1 mo', period_m6: '6 mo', period_m12: '12 mo',
+      status_active: 'ACTIVE', status_expired: 'EXPIRED', status_pending: 'PROCESSING', status_paid: 'PAID',
+      activity_bought: 'bought', activity_paid_you: 'paid you',
+      pace_slow: 'SLOW PACE → 1 DAY',
+      pace_mid: 'MEDIUM PACE → 3 DAYS',
+      pace_high: 'ACTIVE PACE → 7 DAYS',
+      pace_none: 'BELOW 2 / MO → NO BONUS',
+      time_ago_min: 'min ago', time_ago_hr: 'h ago', time_ago_d: 'd ago',
+    }
+  };
+
+  const currencyConfig = {
+    USD: { symbol: '$', rate: 1,    position: 'before' },
+    EUR: { symbol: '€', rate: 0.92, position: 'before' },
+    RUB: { symbol: '₽', rate: 92,   position: 'after'  }
+  };
+
+  let currentLang = localStorage.getItem('nerest_lang') || 'ru';
+  let currentCurrency = localStorage.getItem('nerest_currency') || 'USD';
+
+  function formatPrice(usdAmount) {
+    const conf = currencyConfig[currentCurrency];
+    const converted = usdAmount * conf.rate;
+    const rounded = Math.round(converted);
+    const num = rounded.toLocaleString(currentLang === 'ru' ? 'ru-RU' : 'en-US');
+    return conf.position === 'before' ? `${conf.symbol}${num}` : `${num} ${conf.symbol}`;
+  }
+
+  // ---------- MOCK USER DATA ----------
+  const userData = {
+    name: 'angler_47',
+    promoCode: 'NEREST-A7K9',
+    refLink: 'https://nerest.app/?ref=A7K9',
+    totalReferrals: 37,
+    refsLast30: 6,
+    balanceUSD: 237,
+    totalEarnedUSD: 1048,
+    totalPaidOutUSD: 811,
+    pendingUSD: 0,
+  };
+
+  // Ranks
+  const ranks = [
+    { code: 'HUNTER',   name: 'Hunter',   threshold: 0,   rate: 0 },
+    { code: 'SCOUT',    name: 'Scout',    threshold: 10,  rate: 5 },
+    { code: 'TRACKER',  name: 'Tracker',  threshold: 25,  rate: 10 },
+    { code: 'PREDATOR', name: 'Predator', threshold: 50,  rate: 15 },
+    { code: 'APEX',     name: 'Apex',     threshold: 100, rate: 20 },
+  ];
+
+  function getRank(refs) {
+    let current = ranks[0];
+    let next = ranks[1];
+    for (let i = 0; i < ranks.length; i++) {
+      if (refs >= ranks[i].threshold) {
+        current = ranks[i];
+        next = ranks[i + 1] || null;
+      }
+    }
+    return { current, next };
+  }
+
+  // Referrals (37 entries mock)
+  const tiers = ['standard', 'premium', 'deluxe'];
+  const periods = ['d1', 'd3', 'd7', 'd14', 'm1', 'm6', 'm12'];
+  const tierBase = { standard: 15, premium: 29, deluxe: 59 };
+  function periodPriceUSD(tier, period) {
+    const m = tierBase[tier];
+    const dayBase = (m / 30) * 2.0;
+    switch (period) {
+      case 'd1':  return Math.max(1, Math.round(dayBase));
+      case 'd3':  return Math.round(dayBase * 3 * 0.95);
+      case 'd7':  return Math.round(dayBase * 7 * 0.85);
+      case 'd14': return Math.round(dayBase * 14 * 0.78);
+      case 'm1':  return m;
+      case 'm6':  return Math.round(m * 6 * 0.85);
+      case 'm12': return Math.round(m * 12 * 0.75);
+    }
+  }
+
+  // Mock referral list — 37 шт
+  function genReferrals() {
+    const masks = ['B3X9','C2M4','D7K1','E5J8','F9N3','G4P6','H2R7','J8L4','K6T9','L3V2','M7W5','N1X8','P4Y2','Q9Z6','R2A5','S8B1','T5C4','U3D7','V6E2','W1F8','X4G5','Y7H3','Z2J9','A5K6','B8L2','C3M7','D9N4','E6P1','F2Q8','G5R3','H8S6','J1T4','K7U2','L4V9','M2W6','N5X3','P8Y7'];
+    const arr = [];
+    const now = Date.now();
+    for (let i = 0; i < 37; i++) {
+      const tier = tiers[Math.floor(Math.random() * 3)];
+      const period = periods[Math.floor(Math.random() * 7)];
+      const paid = periodPriceUSD(tier, period);
+      const myShare = Math.round(paid * 0.10);
+      const daysAgo = Math.floor(Math.random() * 90);
+      const isActive = Math.random() > 0.25;
+      arr.push({
+        promo: 'NEREST-' + masks[i],
+        joinedDaysAgo: daysAgo,
+        tier, period, paidUSD: paid, myShareUSD: myShare,
+        status: isActive ? 'active' : 'expired',
+        renewals: isActive ? Math.floor(Math.random() * 4) : 0
+      });
+    }
+    arr.sort((a,b) => a.joinedDaysAgo - b.joinedDaysAgo);
+    return arr;
+  }
+  const referrals = genReferrals();
+
+  // My bonus keys
+  function genMyKeys() {
+    const arr = [];
+    for (let i = 0; i < 14; i++) {
+      const tier = tiers[Math.floor(Math.random() * 3)];
+      const duration = [1, 3, 7][Math.floor(Math.random() * 3)];
+      const refMask = referrals[Math.floor(Math.random() * referrals.length)].promo;
+      const daysAgo = Math.floor(Math.random() * 60);
+      arr.push({
+        key: 'NRST-' + Math.random().toString(36).substring(2, 10).toUpperCase(),
+        tier, durationDays: duration, ref: refMask,
+        receivedDaysAgo: daysAgo,
+        status: daysAgo > duration ? 'expired' : 'active'
+      });
+    }
+    arr.sort((a,b) => a.receivedDaysAgo - b.receivedDaysAgo);
+    return arr;
+  }
+  const myKeys = genMyKeys();
+
+  // Payouts history
+  const payouts = [
+    { dateDaysAgo: 8,   amountUSD: 180, method: 'USDT TRC-20', address: 'TFi...mP3k', status: 'paid' },
+    { dateDaysAgo: 23,  amountUSD: 224, method: 'USDT TRC-20', address: 'TFi...mP3k', status: 'paid' },
+    { dateDaysAgo: 41,  amountUSD: 156, method: 'Card', address: '****4291', status: 'paid' },
+    { dateDaysAgo: 67,  amountUSD: 138, method: 'USDT TRC-20', address: 'TFi...mP3k', status: 'paid' },
+    { dateDaysAgo: 92,  amountUSD: 113, method: 'Card', address: '****4291', status: 'paid' },
+  ];
+
+  // ---------- HELPERS ----------
+  function formatTimeAgo(days) {
+    const dict = i18n[currentLang];
+    if (days === 0) {
+      const hours = Math.floor(Math.random() * 20) + 1;
+      return hours + ' ' + dict.time_ago_hr;
+    }
+    return days + ' ' + dict.time_ago_d;
+  }
+  function formatDateAgo(days) {
+    const d = new Date();
+    d.setDate(d.getDate() - days);
+    return d.toLocaleDateString(currentLang === 'ru' ? 'ru-RU' : 'en-US', { day: '2-digit', month: '2-digit', year: '2-digit' });
+  }
+  function tierTag(tier) {
+    return `<span class="tier-tag ${tier}">${tier.charAt(0).toUpperCase() + tier.slice(1)}</span>`;
+  }
+  function periodLabel(p) { return i18n[currentLang][`period_${p}`]; }
+  function statusPill(status) {
+    const dict = i18n[currentLang];
+    const cls = status === 'active' ? 'status-active' : status === 'expired' ? 'status-expired' : status === 'pending' ? 'status-pending' : 'status-paid';
+    const key = `status_${status}`;
+    return `<span class="status-pill ${cls}"><span class="w-1.5 h-1.5 rounded-full" style="background: currentColor;"></span>${dict[key] || status.toUpperCase()}</span>`;
+  }
+
+  // ---------- RENDERING ----------
+  function applyI18n() {
+    const dict = i18n[currentLang];
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.dataset.i18n;
+      if (dict[key] !== undefined) el.textContent = dict[key];
+    });
+    document.getElementById('htmlRoot').lang = currentLang;
+    document.title = currentLang === 'ru' ? 'NEREST — Личный кабинет' : 'NEREST — Dashboard';
+
+    // user-name slots
+    document.querySelectorAll('[data-user-name]').forEach(el => el.textContent = userData.name);
+  }
+
+  function renderOverview() {
+    const dict = i18n[currentLang];
+    const { current, next } = getRank(userData.totalReferrals);
+
+    document.getElementById('currentRankName').textContent = current.code;
+    document.getElementById('currentRefs').textContent = userData.totalReferrals;
+    document.getElementById('currentRate').innerHTML = `${current.rate}<span class="text-2xl">%</span>`;
+    if (next) {
+      document.getElementById('nextRankAt').textContent = next.threshold;
+      document.getElementById('nextRankName').textContent = next.code;
+      document.getElementById('refsToNext').textContent = (next.threshold - userData.totalReferrals);
+      const prev = current.threshold;
+      const span = next.threshold - prev;
+      const filled = userData.totalReferrals - prev;
+      const pct = Math.min(100, Math.max(0, (filled / span) * 100));
+      document.getElementById('progressFill').style.width = pct + '%';
+    } else {
+      document.getElementById('progressFill').style.width = '100%';
+    }
+
+    document.getElementById('refsLast30').textContent = userData.refsLast30;
+
+    // pace label на overview карточке
+    const paceText = userData.refsLast30 >= 10 ? '→ ключ на 7 дней / 7-day key'
+                   : userData.refsLast30 >= 5 ? (currentLang === 'ru' ? '→ ключ на 3 дня' : '→ 3-day key')
+                   : userData.refsLast30 >= 2 ? (currentLang === 'ru' ? '→ ключ на 1 день' : '→ 1-day key')
+                                              : (currentLang === 'ru' ? '→ без бонуса' : '→ no bonus');
+    const paceEl = document.querySelector('[data-i18n="stat_bonus_keys_pace"]');
+    if (paceEl) paceEl.textContent = paceText;
+
+    // currency-aware stat slots
+    document.querySelectorAll('[data-stat="balance"]').forEach(el => el.textContent = formatPrice(userData.balanceUSD));
+    document.querySelectorAll('[data-stat="totalEarned"]').forEach(el => el.textContent = formatPrice(userData.totalEarnedUSD));
+    document.querySelectorAll('[data-stat="totalPaidOut"]').forEach(el => el.textContent = formatPrice(userData.totalPaidOutUSD));
+    document.querySelectorAll('[data-stat="pending"]').forEach(el => el.textContent = formatPrice(userData.pendingUSD));
+
+    // Withdraw modal title
+    const modalTitle = document.querySelector('[data-i18n="modal_withdraw_title"]');
+    if (modalTitle) modalTitle.textContent = (currentLang === 'ru' ? `Куда отправить ${formatPrice(userData.balanceUSD)}?` : `Where to send ${formatPrice(userData.balanceUSD)}?`);
+
+    // Latest activity (5 newest)
+    const activity = document.getElementById('latestActivity');
+    activity.innerHTML = referrals.slice(0, 5).map(r => `
+      <div class="flex items-center justify-between py-2.5 border-b border-white/5 last:border-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-8 h-8 rounded-full bg-gradient-to-br from-plum-700 to-neon-600 flex items-center justify-center text-[10px] font-mono text-white shrink-0">${r.promo.split('-')[1].substring(0,2)}</div>
+          <div class="min-w-0">
+            <div class="text-sm font-light text-white/85 truncate">
+              <span class="font-mono text-plum-300">${r.promo}</span>
+              <span class="text-white/40 mx-1">${dict.activity_bought}</span>
+              ${tierTag(r.tier)}
+            </div>
+            <div class="text-[10px] font-mono text-white/40">${formatTimeAgo(r.joinedDaysAgo)} · ${dict.activity_paid_you} ${formatPrice(r.myShareUSD)}</div>
+          </div>
+        </div>
+        <div class="text-sm font-mono text-green-400 tabular shrink-0 ml-2">+${formatPrice(r.myShareUSD)}</div>
+      </div>
+    `).join('');
+  }
+
+  function renderReferrals(filter = 'all') {
+    document.getElementById('totalRefsCount').textContent = userData.totalReferrals;
+    const filtered = filter === 'all' ? referrals : referrals.filter(r => r.status === filter);
+    const tbody = document.getElementById('referralsTable');
+    tbody.innerHTML = filtered.map(r => `
+      <tr>
+        <td><span class="font-mono text-plum-200">${r.promo}</span></td>
+        <td class="text-white/60">${formatDateAgo(r.joinedDaysAgo)}</td>
+        <td>${tierTag(r.tier)}</td>
+        <td class="font-mono text-white/60">${periodLabel(r.period)}</td>
+        <td class="font-mono tabular">${formatPrice(r.paidUSD)}</td>
+        <td class="font-mono tabular text-green-400">+${formatPrice(r.myShareUSD)}</td>
+        <td>${statusPill(r.status)}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderKeys() {
+    const tbody = document.getElementById('keysTable');
+    // Используем только активные подписки рефералов
+    const activeRefs = referrals.filter(r => r.status === 'active');
+    tbody.innerHTML = activeRefs.map(r => {
+      const periodDays = { d1:1, d3:3, d7:7, d14:14, m1:30, m6:180, m12:365 }[r.period];
+      const expiresIn = periodDays - r.joinedDaysAgo;
+      const expSoon = expiresIn > 0 && expiresIn <= 7;
+      return `
+        <tr>
+          <td><span class="font-mono text-plum-200">${r.promo}</span></td>
+          <td><span class="font-mono text-white/70 text-xs">NRST-${Math.random().toString(36).substring(2,10).toUpperCase()}</span></td>
+          <td>${tierTag(r.tier)}</td>
+          <td class="text-white/60">${formatDateAgo(r.joinedDaysAgo)}</td>
+          <td class="font-mono ${expSoon ? 'text-yellow-400' : 'text-white/60'}">${expiresIn > 0 ? expiresIn + (currentLang === 'ru' ? ' дн' : ' d') : '—'}</td>
+          <td class="font-mono tabular text-white/70">×${r.renewals}</td>
+          <td>${statusPill('active')}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function renderMyKeys() {
+    const dict = i18n[currentLang];
+    document.getElementById('paceCount').textContent = userData.refsLast30;
+    let paceLabel = dict.pace_none;
+    if (userData.refsLast30 >= 10) paceLabel = dict.pace_high;
+    else if (userData.refsLast30 >= 5) paceLabel = dict.pace_mid;
+    else if (userData.refsLast30 >= 2) paceLabel = dict.pace_slow;
+    document.getElementById('paceLabel').textContent = paceLabel;
+
+    const tbody = document.getElementById('myKeysTable');
+    tbody.innerHTML = myKeys.map(k => `
+      <tr>
+        <td><span class="font-mono text-plum-200 text-xs">${k.key}</span></td>
+        <td>${tierTag(k.tier)}</td>
+        <td class="font-mono">${k.durationDays} ${currentLang === 'ru' ? (k.durationDays === 1 ? 'день' : 'дн') : 'd'}</td>
+        <td><span class="font-mono text-white/60 text-xs">${k.ref}</span></td>
+        <td class="text-white/60">${formatDateAgo(k.receivedDaysAgo)}</td>
+        <td>${statusPill(k.status)}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderPayouts() {
+    const tbody = document.getElementById('payoutsTable');
+    tbody.innerHTML = payouts.map(p => `
+      <tr>
+        <td class="text-white/70">${formatDateAgo(p.dateDaysAgo)}</td>
+        <td class="font-mono tabular">${formatPrice(p.amountUSD)}</td>
+        <td class="text-white/70">${p.method}</td>
+        <td><span class="font-mono text-white/50 text-xs">${p.address}</span></td>
+        <td>${statusPill(p.status)}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderAll() {
+    applyI18n();
+    renderOverview();
+    renderReferrals();
+    renderKeys();
+    renderMyKeys();
+    renderPayouts();
+  }
+
+  // ---------- INTERACTIONS ----------
+  function setLang(lang) {
+    currentLang = lang;
+    localStorage.setItem('nerest_lang', lang);
+    document.querySelectorAll('#langSwitch button').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+    renderAll();
+  }
+  function setCurrency(cur) {
+    currentCurrency = cur;
+    localStorage.setItem('nerest_currency', cur);
+    document.querySelectorAll('#currencySwitch button').forEach(b => b.classList.toggle('active', b.dataset.currency === cur));
+    renderAll();
+  }
+  document.querySelectorAll('#langSwitch button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+  document.querySelectorAll('#currencySwitch button').forEach(b => b.addEventListener('click', () => setCurrency(b.dataset.currency)));
+
+  // Page switching
+  function showPage(pageName) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('[data-page-content]').forEach(p => {
+      if (p.dataset.pageContent === pageName) p.classList.add('active');
+    });
+    document.querySelectorAll('.side-nav-item').forEach(b => b.classList.toggle('active', b.dataset.page === pageName));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  document.querySelectorAll('[data-page]').forEach(b => b.addEventListener('click', () => showPage(b.dataset.page)));
+  document.querySelectorAll('[data-nav-to]').forEach(b => b.addEventListener('click', () => showPage(b.dataset.navTo)));
+
+  // Referral filters
+  document.querySelectorAll('[data-filter]').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('[data-filter]').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      renderReferrals(b.dataset.filter);
+    });
+  });
+
+  // Copy buttons
+  document.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy);
+        const orig = btn.innerHTML;
+        btn.classList.add('copied');
+        const txtEl = btn.querySelector('span') || btn;
+        const dict = i18n[currentLang];
+        const oldText = txtEl.textContent;
+        txtEl.textContent = dict.copied;
+        showToast(dict.copied + ': ' + btn.dataset.copy);
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          txtEl.textContent = oldText;
+        }, 1800);
+      } catch (e) {}
+    });
+  });
+
+  // Generic copy on .copy-btn без data-copy — копирует ближайший текст
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    if (btn.dataset.copy) return;
+    btn.addEventListener('click', () => {
+      const parent = btn.closest('.p-4');
+      const text = parent ? parent.querySelector('p').textContent : '';
+      if (text) {
+        navigator.clipboard.writeText(text.trim());
+        showToast(i18n[currentLang].copied);
+      }
+    });
+  });
+
+  // Toast
+  function showToast(text) {
+    const t = document.getElementById('toast');
+    t.querySelector('div').textContent = text;
+    t.style.opacity = '1';
+    clearTimeout(window.__toastT);
+    window.__toastT = setTimeout(() => { t.style.opacity = '0'; }, 2200);
+  }
+
+  // Withdraw modal
+  const modal = document.getElementById('withdrawModal');
+  document.getElementById('withdrawBtn').addEventListener('click', () => {
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  });
+  document.getElementById('cancelWithdraw').addEventListener('click', () => {
+    modal.classList.remove('flex');
+    modal.classList.add('hidden');
+  });
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      modal.classList.remove('flex');
+      modal.classList.add('hidden');
+    }
+  });
+
+  // ---------- INIT ----------
+  document.querySelectorAll('#langSwitch button').forEach(b => b.classList.toggle('active', b.dataset.lang === currentLang));
+  document.querySelectorAll('#currencySwitch button').forEach(b => b.classList.toggle('active', b.dataset.currency === currentCurrency));
+  renderAll();
+</script>
+
+<!-- Курсор отключён по запросу — используется системный -->
+
+<!-- WebGL фон -->
+<script>
+(function() {
+  const canvas = document.getElementById('webglBg');
+  const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true });
+  if (!gl) return;
+  const vert = `attribute vec2 a_pos; void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }`;
+  const frag = `
+    precision highp float;
+    uniform float u_time; uniform vec2 u_res; uniform vec2 u_mouse;
+    vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+    vec2 mod289(vec2 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+    vec3 permute(vec3 x) { return mod289(((x*34.0)+1.0)*x); }
+    float snoise(vec2 v) {
+      const vec4 C = vec4(0.211324865405187, 0.366025403784439, -0.577350269189626, 0.024390243902439);
+      vec2 i  = floor(v + dot(v, C.yy));
+      vec2 x0 = v -   i + dot(i, C.xx);
+      vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+      vec4 x12 = x0.xyxy + C.xxzz; x12.xy -= i1;
+      i = mod289(i);
+      vec3 p = permute(permute(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0));
+      vec3 m = max(0.5 - vec3(dot(x0,x0), dot(x12.xy,x12.xy), dot(x12.zw,x12.zw)), 0.0);
+      m = m*m; m = m*m;
+      vec3 x = 2.0 * fract(p * C.www) - 1.0;
+      vec3 h = abs(x) - 0.5;
+      vec3 ox = floor(x + 0.5);
+      vec3 a0 = x - ox;
+      m *= 1.79284291400159 - 0.85373472095314 * (a0*a0 + h*h);
+      vec3 g;
+      g.x  = a0.x  * x0.x  + h.x  * x0.y;
+      g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+      return 130.0 * dot(m, g);
+    }
+    void main() {
+      vec2 uv = gl_FragCoord.xy / u_res;
+      vec2 p = uv - 0.5;
+      p.x *= u_res.x / u_res.y;
+      float t = u_time * 0.05;
+      vec2 mouseNorm = (u_mouse / u_res) - 0.5;
+      mouseNorm.x *= u_res.x / u_res.y;
+      mouseNorm.y = -mouseNorm.y;
+      float mouseDist = length(p - mouseNorm);
+      float mouseInfluence = smoothstep(0.5, 0.0, mouseDist) * 0.3;
+      float n1 = snoise(p * 1.2 + vec2(t, t * 0.7));
+      float n2 = snoise(p * 2.5 - vec2(t * 0.8, t * 0.5)) * 0.5;
+      float n = n1 + n2 + mouseInfluence;
+      n = n * 0.5 + 0.5;
+      vec3 c1 = vec3(0.024, 0.012, 0.055);
+      vec3 c2 = vec3(0.125, 0.057, 0.245);
+      vec3 c3 = vec3(0.435, 0.119, 0.486);
+      vec3 col = mix(c1, c2, smoothstep(0.0, 0.4, n));
+      col = mix(col, c3, smoothstep(0.5, 1.0, n) * 0.5);
+      col *= 0.6;
+      float vig = 1.0 - length(uv - 0.5) * 0.7;
+      col *= vig;
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `;
+  function compile(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
+  const vs = compile(gl.VERTEX_SHADER, vert);
+  const fs = compile(gl.FRAGMENT_SHADER, frag);
+  const prog = gl.createProgram();
+  gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog); gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'a_pos');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const uTime = gl.getUniformLocation(prog, 'u_time');
+  const uRes = gl.getUniformLocation(prog, 'u_res');
+  const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+  let mouse = { x: 0, y: 0 }, targetMouse = { x: 0, y: 0 };
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio, 2);
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(uRes, canvas.width, canvas.height);
+  }
+  resize(); window.addEventListener('resize', resize);
+  window.addEventListener('mousemove', (e) => {
+    const dpr = Math.min(window.devicePixelRatio, 2);
+    targetMouse.x = e.clientX * dpr;
+    targetMouse.y = e.clientY * dpr;
+  });
+  const start = performance.now();
+  function render() {
+    mouse.x += (targetMouse.x - mouse.x) * 0.05;
+    mouse.y += (targetMouse.y - mouse.y) * 0.05;
+    gl.uniform1f(uTime, (performance.now() - start) / 1000);
+    gl.uniform2f(uMouse, mouse.x, mouse.y);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    requestAnimationFrame(render);
+  }
+  render();
+})();
+</script>
+
+</body>
+</html>

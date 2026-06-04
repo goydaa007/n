@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ru" id="htmlRoot">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NEREST — Оформление заказа</title>
+<meta name="description" content="Оформление подписки NEREST через FunPay." />
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,200..900,0..100,0..1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        display: ['Fraunces', 'serif'],
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'monospace'],
+      },
+      colors: {
+        void: { 950: '#06030E', 900: '#0B0716', 800: '#120A24', 700: '#1C1136' },
+        plum: { 50: '#FAF5FF', 100: '#F3E8FF', 200: '#E9D5FF', 300: '#D8B4FE', 400: '#C084FC', 500: '#A855F7' },
+        neon: { 400: '#D946EF', 500: '#C026D3', 600: '#A21CAF' }
+      }
+    }
+  }
+}
+</script>
+
+<style>
+  * { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  body { background: #06030E; color: #F8FAFC; font-family: 'Inter', system-ui, sans-serif; overflow-x: hidden; }
+  a, button, label, input, select, textarea, [role="button"], [data-cursor="hover"] { cursor: pointer; }
+  input[type="text"], input[type="email"], input[type="password"], textarea { cursor: text; }
+  /* Кастомный курсор отключён */
+
+  .webgl-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .content-layer { position: relative; z-index: 2; }
+  .grain::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 3; opacity: 0.025; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' /%3E%3C/svg%3E"); }
+
+  .liquid-glass { position: relative; background: linear-gradient(135deg, rgba(168, 85, 247, 0.08) 0%, rgba(124, 58, 237, 0.04) 50%, rgba(88, 28, 135, 0.06) 100%); backdrop-filter: blur(20px) saturate(180%); border: 1px solid rgba(192, 132, 252, 0.12); border-radius: 24px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 20px 60px -20px rgba(168, 85, 247, 0.15); }
+
+  .display-heading { font-family: 'Fraunces', serif; font-weight: 300; letter-spacing: -0.04em; line-height: 0.95; }
+  .eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 400; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(217, 70, 239, 0.8); }
+  .gradient-text { background: linear-gradient(135deg, #D946EF 0%, #E9D5FF 50%, #A78BFA 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+
+  .btn-primary { position: relative; background: linear-gradient(135deg, #D946EF 0%, #A21CAF 100%); color: #FFFFFF; font-weight: 500; border: 1px solid rgba(217, 70, 239, 0.4); box-shadow: 0 8px 30px -8px rgba(217, 70, 239, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.2); transition: all 0.4s; overflow: hidden; }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 40px -8px rgba(217, 70, 239, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+  .btn-primary.disabled { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.1); color: rgba(255,255,255,0.4); box-shadow: none; cursor: not-allowed; pointer-events: none; transform: none; }
+
+  .input-glass { background: rgba(6, 3, 14, 0.5); border: 1px solid rgba(192, 132, 252, 0.2); color: #F3E8FF; transition: all 0.3s ease; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.05em; }
+  .input-glass:focus { border-color: rgba(217, 70, 239, 0.6); box-shadow: 0 0 20px -5px rgba(217, 70, 239, 0.3); outline: none; background: rgba(6, 3, 14, 0.8); }
+  .input-glass::placeholder { color: rgba(243, 232, 255, 0.25); font-family: 'JetBrains Mono', monospace; }
+  .input-glass.valid { border-color: rgba(34, 197, 94, 0.6); }
+  .input-glass.invalid { border-color: rgba(239, 68, 68, 0.6); }
+
+  .nerest-logo { filter: drop-shadow(0 0 12px rgba(217, 70, 239, 0.6)) drop-shadow(0 0 24px rgba(168, 85, 247, 0.4)); }
+
+  .switch-pill { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(192, 132, 252, 0.15); backdrop-filter: blur(12px); }
+  .switch-pill button { padding: 5px 10px; border-radius: 999px; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.1em; color: rgba(248, 250, 252, 0.5); transition: all 0.3s; background: transparent; border: none; }
+  .switch-pill button.active { background: linear-gradient(135deg, rgba(217, 70, 239, 0.3), rgba(168, 85, 247, 0.15)); color: #F3E8FF; box-shadow: inset 0 0 0 1px rgba(217, 70, 239, 0.4); }
+
+  .funpay-card {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.08) 0%, rgba(99, 102, 241, 0.04) 100%);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    border-radius: 16px;
+    padding: 1.25rem;
+  }
+  .promo-applied {
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.12) 0%, rgba(34, 197, 94, 0.04) 100%);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    color: rgb(134, 239, 172);
+  }
+
+  /* ============== MOBILE CHECKOUT ============== */
+  @media (max-width: 639px) {
+    section { padding-left: 1rem !important; padding-right: 1rem !important; }
+    nav { padding: 0.625rem 0.75rem !important; }
+    nav svg.nerest-logo { width: 28px; height: 28px; }
+    .liquid-glass, .liquid-glass-featured { padding: 1.25rem !important; }
+    .funpay-card, .tg-card { padding: 0.875rem !important; }
+  }
+
+</style>
+</head>
+<body class="grain">
+
+<!-- Кастомный курсор отключён -->
+
+<canvas class="webgl-bg" id="webglBg"></canvas>
+
+<svg width="0" height="0" style="position: absolute;">
+  <defs>
+    <symbol id="nerest-logo" viewBox="0 0 200 200">
+      <g stroke="#D946EF" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" opacity="0.6">
+        <path d="M 45 35 L 45 165 Q 45 175, 55 175 L 55 175 Q 65 175, 65 165 L 65 70" />
+        <path d="M 65 70 L 135 135" />
+        <path d="M 155 165 L 155 35 Q 155 25, 145 25 L 145 25 Q 135 25, 135 35 L 135 135" />
+        <path d="M 135 35 L 155 75 L 115 75 Z" />
+      </g>
+      <g stroke="#FFFFFF" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M 45 35 L 45 165 Q 45 175, 55 175 L 55 175 Q 65 175, 65 165 L 65 70" />
+        <path d="M 65 70 L 135 135" />
+        <path d="M 155 165 L 155 35 Q 155 25, 145 25 L 145 25 Q 135 25, 135 35 L 135 135" />
+        <path d="M 135 35 L 155 75 L 115 75 Z" />
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="content-layer min-h-screen flex flex-col">
+
+  <nav class="w-full px-6 md:px-8 py-5 flex items-center justify-between gap-4">
+    <a href="index.html" class="flex items-center gap-3 group" data-cursor="hover">
+      <svg width="30" height="30" class="nerest-logo"><use href="#nerest-logo"/></svg>
+      <div class="flex flex-col">
+        <span class="font-display text-lg tracking-tight font-light leading-none">NEREST</span>
+        <span class="font-mono text-[8px] tracking-[0.3em] text-plum-400/60 mt-0.5">PRECISION FISHING TOOLKIT</span>
+      </div>
+    </a>
+    <div class="flex items-center gap-2">
+      <div class="switch-pill" id="langSwitch">
+        <button data-lang="ru" class="active">RU</button>
+        <button data-lang="en">EN</button>
+      </div>
+      <div class="switch-pill hidden sm:inline-flex" id="currencySwitch">
+        <button data-currency="USD" class="active">$</button>
+        <button data-currency="EUR">€</button>
+        <button data-currency="RUB">₽</button>
+      </div>
+      <a href="index.html" class="text-sm font-mono text-white/50 hover:text-neon-400 transition flex items-center gap-2 ml-2" data-cursor="hover">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        <span data-i18n="nav_back">Вернуться</span>
+      </a>
+    </div>
+  </nav>
+
+  <main class="flex-1 flex items-center justify-center py-10 px-6">
+    <div class="max-w-5xl w-full grid md:grid-cols-12 gap-10">
+
+      <!-- ОРДЕР -->
+      <div class="md:col-span-5 flex flex-col justify-center">
+        <div class="eyebrow mb-4">/ <span data-i18n="co_eyebrow">чек-аут</span></div>
+        <h1 class="display-heading text-[clamp(40px,5vw,60px)] mb-8">
+          <span data-i18n="co_title_a">Оформление</span><br>
+          <span class="italic font-extralight gradient-text" data-i18n="co_title_b">заказа.</span>
+        </h1>
+
+        <div class="liquid-glass p-8 mb-6">
+          <div class="text-xs font-mono text-plum-300/60 tracking-widest mb-2 uppercase" data-i18n="co_selected">ВЫБРАННЫЙ ТАРИФ</div>
+          <div class="flex items-end justify-between mb-6 pb-6 border-b border-white/10">
+            <div>
+              <h2 class="font-display text-3xl mb-1" id="tierName">Premium</h2>
+              <p class="text-sm text-white/40 font-light" id="tierModule">Глубинная телеметрия</p>
+            </div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neon-400/10 border border-neon-400/20 text-xs font-mono text-plum-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-neon-400 animate-pulse"></span>
+              <span id="periodLabel">30 дней</span>
+            </div>
+          </div>
+
+          <div class="space-y-3 mb-6">
+            <div class="flex justify-between text-sm font-light text-white/60">
+              <span data-i18n="co_subscription">Стоимость подписки</span>
+              <span class="font-mono text-white/90" id="basePrice">$29.00</span>
+            </div>
+            <div class="flex justify-between text-sm font-light text-white/60 hidden" id="discountRow">
+              <span data-i18n="co_discount">Скидка по промокоду</span>
+              <span class="font-mono text-green-400" id="discountAmount">−$0.00</span>
+            </div>
+            <div class="flex justify-between text-sm font-light text-white/60">
+              <span data-i18n="co_fee">Комиссия шлюза</span>
+              <span class="font-mono text-white/90">—</span>
+            </div>
+          </div>
+
+          <div class="flex justify-between items-center pt-6 border-t border-white/10">
+            <span class="text-sm font-mono tracking-widest text-white/40 uppercase" data-i18n="co_total">К оплате</span>
+            <span class="font-display text-4xl tabular" id="totalPrice">$29</span>
+          </div>
+        </div>
+
+        <p class="text-xs text-white/30 font-light leading-relaxed flex gap-2" data-i18n="co_refund_note">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          <span>Сделка проходит через FunPay. Ключ выдаётся в чате сделки сразу после оплаты. Возврат — в течение 24 часов после покупки.</span>
+        </p>
+      </div>
+
+      <!-- ФОРМА -->
+      <div class="md:col-span-7">
+        <form id="checkoutForm" class="liquid-glass p-8 md:p-10">
+
+          <!-- Промокод (coming soon) -->
+          <div class="mb-8">
+            <label class="block text-sm font-mono tracking-widest text-white/40 mb-3 uppercase flex items-center gap-2">
+              <span data-i18n="co_step_1">Промокод</span>
+              <span class="px-1.5 py-0.5 rounded text-[8px] font-mono tracking-widest" style="background: rgba(217, 70, 239, 0.12); border: 1px solid rgba(217, 70, 239, 0.3); color: #F3E8FF;" data-i18n="co_soon">СКОРО</span>
+            </label>
+            <div class="relative opacity-50 pointer-events-none">
+              <input
+                type="text"
+                id="promoInput"
+                placeholder="NEREST-XXXX"
+                maxlength="16"
+                disabled
+                class="input-glass w-full px-5 py-4 rounded-xl text-base uppercase tracking-widest">
+              <div id="promoStatus" class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-mono"></div>
+            </div>
+            <p class="text-[11px] text-white/40 mt-2 font-light" data-i18n="co_promo_hint">Реферальная программа запустится совсем скоро. Пока что покупки идут по обычной цене.</p>
+          </div>
+
+          <!-- Метод оплаты — только FunPay -->
+          <div class="mb-10">
+            <label class="block text-sm font-mono tracking-widest text-white/60 mb-3 uppercase">
+              <span data-i18n="co_step_2">Способ оплаты</span>
+            </label>
+            <div class="funpay-card flex items-center gap-4">
+              <div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center border border-blue-500/30 shrink-0">
+                <span class="font-display text-blue-400 text-xl font-bold leading-none">F</span>
+              </div>
+              <div class="flex-1">
+                <div class="text-base font-medium text-white/90 mb-0.5">FunPay</div>
+                <div class="text-[11px] font-mono text-white/40" data-i18n="co_funpay_desc">Безопасная сделка · Ключ в чате после оплаты</div>
+              </div>
+              <div class="text-neon-400">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+            </div>
+            <p class="text-[11px] text-white/40 mt-3 font-light flex gap-1.5 items-start">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mt-0.5 shrink-0"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+              <span data-i18n="co_funpay_note">После клика откроется лот FunPay в новой вкладке. Подтверди заказ там — ключ придёт в чате сделки.</span>
+            </p>
+          </div>
+
+          <button type="submit" id="submitBtn" class="btn-primary w-full py-5 rounded-xl text-lg flex justify-center items-center gap-3" data-cursor="hover">
+            <span id="submitText" data-i18n="co_submit">Перейти к оплате на FunPay</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+
+          <div class="text-center mt-6 flex items-center justify-center gap-2 text-xs font-mono text-white/20">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span data-i18n="co_secure">Сделка защищена FunPay</span>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- ============== ОСНОВНАЯ ЛОГИКА ============== -->
+<script>
+  // -------- I18N --------
+  const i18n = {
+    ru: {
+      nav_back: 'Вернуться',
+      co_eyebrow: 'чек-аут',
+      co_title_a: 'Оформление',
+      co_title_b: 'заказа.',
+      co_selected: 'ВЫБРАННЫЙ ТАРИФ',
+      co_subscription: 'Стоимость подписки',
+      co_discount: 'Скидка по промокоду',
+      co_fee: 'Комиссия шлюза',
+      co_total: 'К оплате',
+      co_refund_note: 'Сделка проходит через FunPay. Ключ выдаётся в чате сделки сразу после оплаты. Возврат — в течение 24 часов после покупки.',
+      co_step_1: 'Промокод',
+      co_promo_hint: 'Реферальная программа запустится совсем скоро. Пока что покупки идут по обычной цене.',
+      co_soon: 'СКОРО',
+      co_step_2: 'Способ оплаты',
+      co_funpay_desc: 'Безопасная сделка · Ключ в чате после оплаты',
+      co_funpay_note: 'После клика откроется лот FunPay в новой вкладке. Подтверди заказ там — ключ придёт в чате сделки.',
+      co_submit: 'Перейти к оплате на FunPay',
+      co_secure: 'Сделка защищена FunPay',
+      promo_valid: '✓ применён',
+      promo_invalid: 'неверный код',
+      no_link: 'Лот скоро будет доступен',
+      module_standard: 'Стабилизация среды',
+      module_premium: 'Глубинная телеметрия',
+      module_deluxe: 'Пространственная маршрутизация',
+      period_d1: '1 день', period_d3: '3 дня', period_d7: '7 дней',
+      period_d14: '14 дней', period_m1: '30 дней', period_m6: '6 месяцев', period_m12: '12 месяцев',
+    },
+    en: {
+      nav_back: 'Back',
+      co_eyebrow: 'checkout',
+      co_title_a: 'Order',
+      co_title_b: 'checkout.',
+      co_selected: 'SELECTED PLAN',
+      co_subscription: 'Subscription cost',
+      co_discount: 'Promo discount',
+      co_fee: 'Gateway fee',
+      co_total: 'Total',
+      co_refund_note: 'The deal is processed through FunPay. The key is delivered in the deal chat immediately after payment. Refund — within 24 hours after purchase.',
+      co_step_1: 'Promo code',
+      co_promo_hint: 'Referral program launches very soon. For now, purchases are at full price.',
+      co_soon: 'SOON',
+      co_step_2: 'Payment method',
+      co_funpay_desc: 'Secure deal · Key delivered in chat after payment',
+      co_funpay_note: 'Clicking opens the FunPay listing in a new tab. Confirm the order there — the key arrives in the deal chat.',
+      co_submit: 'Continue to FunPay',
+      co_secure: 'Deal secured by FunPay',
+      promo_valid: '✓ applied',
+      promo_invalid: 'invalid code',
+      no_link: 'Listing coming soon',
+      module_standard: 'Environment Stabilization',
+      module_premium: 'Deep Telemetry',
+      module_deluxe: 'Spatial Routing',
+      period_d1: '1 day', period_d3: '3 days', period_d7: '7 days',
+      period_d14: '14 days', period_m1: '30 days', period_m6: '6 months', period_m12: '12 months',
+    }
+  };
+
+  // -------- CURRENCY --------
+  const currencyConfig = {
+    USD: { symbol: '$', rate: 1,    position: 'before' },
+    EUR: { symbol: '€', rate: 0.92, position: 'before' },
+    RUB: { symbol: '₽', rate: 92,   position: 'after'  }
+  };
+
+  // -------- URL PARAMS --------
+  const urlParams = new URLSearchParams(window.location.search);
+  const tier = urlParams.get('tier') || 'premium';
+  const period = urlParams.get('period') || 'm1';
+  const urlCur = urlParams.get('cur');
+  const urlLang = urlParams.get('lang');
+
+  // -------- STATE --------
+  let currentLang = urlLang || localStorage.getItem('nerest_lang') || 'ru';
+  let currentCurrency = urlCur || localStorage.getItem('nerest_currency') || 'USD';
+  let currentDiscount = 0; // 0..1
+  let currentPromoCode = '';
+
+  // -------- PRICING --------
+  const baseMonthly = { standard: 15, premium: 29, deluxe: 59 };
+  const dayMultiplier = 2.0;
+  function getPriceUSD(tier, period) {
+    const m = baseMonthly[tier];
+    const dayBase = (m / 30) * dayMultiplier;
+    switch (period) {
+      case 'd1':  return Math.max(1, Math.round(dayBase * 1));
+      case 'd3':  return Math.round(dayBase * 3 * 0.95);
+      case 'd7':  return Math.round(dayBase * 7 * 0.85);
+      case 'd14': return Math.round(dayBase * 14 * 0.78);
+      case 'm1':  return m;
+      case 'm6':  return Math.round(m * 6 * 0.85);
+      case 'm12': return Math.round(m * 12 * 0.75);
+      default:    return m;
+    }
+  }
+  function formatPrice(usdAmount) {
+    const conf = currencyConfig[currentCurrency];
+    const converted = usdAmount * conf.rate;
+    const rounded = Math.round(converted);
+    const num = rounded.toLocaleString(currentLang === 'ru' ? 'ru-RU' : 'en-US');
+    return conf.position === 'before' ? `${conf.symbol}${num}` : `${num} ${conf.symbol}`;
+  }
+
+  // -------- FUNPAY LINKS MAP --------
+  // 15 ссылок от пользователя + 6 пустых слотов под будущее.
+  // Порядок ссылок: пользователь дал 15 подряд → раскладываем по тарифам блоками по 7 периодов.
+  // Структура: funpayLinks[tier][period] = URL | null
+  // ПРИМЕЧАНИЕ: ты потом сам поставишь правильные ссылки на нужные периоды — это просто слоты.
+  const funpayLinks = {
+    standard: {
+      d1:  'https://funpay.com/lots/offer?id=64619890',
+      d3:  'https://funpay.com/lots/offer?id=64620029',
+      d7:  'https://funpay.com/lots/offer?id=64620081',
+      d14: 'https://funpay.com/lots/offer?id=64620171',
+      m1:  'https://funpay.com/lots/offer?id=64620250',
+      m6:  null, // → вставь сюда ссылку на Standard 6 мес
+      m12: null  // → вставь сюда ссылку на Standard 12 мес
+    },
+    premium: {
+      d1:  'https://funpay.com/lots/offer?id=64620465',
+      d3:  'https://funpay.com/lots/offer?id=64620543',
+      d7:  'https://funpay.com/lots/offer?id=64620630',
+      d14: 'https://funpay.com/lots/offer?id=64620705',
+      m1:  'https://funpay.com/lots/offer?id=64620873',
+      m6:  null, // → вставь сюда ссылку на Premium 6 мес
+      m12: null  // → вставь сюда ссылку на Premium 12 мес
+    },
+    deluxe: {
+      d1:  'https://funpay.com/lots/offer?id=64620975',
+      d3:  'https://funpay.com/lots/offer?id=64621079',
+      d7:  'https://funpay.com/lots/offer?id=64621187',
+      d14: 'https://funpay.com/lots/offer?id=64621298',
+      m1:  'https://funpay.com/lots/offer?id=64621678',
+      m6:  null, // → вставь сюда ссылку на Deluxe 6 мес
+      m12: null  // → вставь сюда ссылку на Deluxe 12 мес
+    }
+  };
+
+  // -------- PROMO CODE VALIDATION --------
+  // В проде это будет API-запрос. Для демо — сверяем формат и эмулируем базу.
+  const validCodes = {
+    'NEREST-A7K9': 0.05,   // 5% скидка
+    'NEREST-FISH': 0.07,
+    'NEREST-PRED': 0.10,
+    'NEREST-APEX': 0.12
+  };
+
+  function validatePromo(code) {
+    const upper = (code || '').toUpperCase().trim();
+    const formatOk = /^NEREST-[A-Z0-9]{4}$/.test(upper);
+    if (!formatOk) return { valid: false, discount: 0 };
+    const discount = validCodes[upper] !== undefined ? validCodes[upper] : 0.05; // любой валидный по формату = 5%
+    return { valid: true, discount, code: upper };
+  }
+
+  // -------- RENDER --------
+  function applyI18n() {
+    const dict = i18n[currentLang];
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.dataset.i18n;
+      if (dict[key] !== undefined) el.textContent = dict[key];
+    });
+    document.getElementById('htmlRoot').lang = currentLang;
+    document.title = currentLang === 'ru' ? 'NEREST — Оформление заказа' : 'NEREST — Checkout';
+  }
+
+  function renderOrder() {
+    const dict = i18n[currentLang];
+
+    // tier name
+    const tierNames = { standard: 'Standard', premium: 'Premium', deluxe: 'Deluxe' };
+    document.getElementById('tierName').textContent = tierNames[tier];
+    document.getElementById('tierModule').textContent = dict[`module_${tier}`];
+    document.getElementById('periodLabel').textContent = dict[`period_${period}`];
+
+    // prices
+    const baseUsd = getPriceUSD(tier, period);
+    const discountUsd = baseUsd * currentDiscount;
+    const totalUsd = baseUsd - discountUsd;
+
+    document.getElementById('basePrice').textContent = formatPrice(baseUsd);
+    document.getElementById('totalPrice').textContent = formatPrice(totalUsd);
+
+    const discountRow = document.getElementById('discountRow');
+    const discountAmt = document.getElementById('discountAmount');
+    if (currentDiscount > 0) {
+      discountRow.classList.remove('hidden');
+      discountRow.classList.add('flex');
+      discountAmt.textContent = '−' + formatPrice(discountUsd);
+    } else {
+      discountRow.classList.add('hidden');
+      discountRow.classList.remove('flex');
+    }
+
+    // funpay link availability
+    const link = funpayLinks[tier]?.[period];
+    const submitBtn = document.getElementById('submitBtn');
+    const submitText = document.getElementById('submitText');
+    if (!link) {
+      submitBtn.classList.add('disabled');
+      submitText.textContent = dict.no_link;
+    } else {
+      submitBtn.classList.remove('disabled');
+      submitText.textContent = dict.co_submit;
+    }
+  }
+
+  function setLang(lang) {
+    currentLang = lang;
+    localStorage.setItem('nerest_lang', lang);
+    document.querySelectorAll('#langSwitch button').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+    applyI18n();
+    renderOrder();
+  }
+  function setCurrency(cur) {
+    currentCurrency = cur;
+    localStorage.setItem('nerest_currency', cur);
+    document.querySelectorAll('#currencySwitch button').forEach(b => b.classList.toggle('active', b.dataset.currency === cur));
+    renderOrder();
+  }
+
+  document.querySelectorAll('#langSwitch button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+  document.querySelectorAll('#currencySwitch button').forEach(b => b.addEventListener('click', () => setCurrency(b.dataset.currency)));
+
+  // -------- PROMO INPUT --------
+  const promoInput = document.getElementById('promoInput');
+  const promoStatus = document.getElementById('promoStatus');
+
+  promoInput.addEventListener('input', (e) => {
+    let value = e.target.value.toUpperCase();
+    // автоматически вставляем дефис после NEREST если человек не поставил
+    if (value.length === 6 && value === 'NEREST' && !value.includes('-')) {
+      value = 'NEREST-';
+    }
+    e.target.value = value;
+
+    if (value.length === 0) {
+      promoInput.classList.remove('valid', 'invalid');
+      promoStatus.textContent = '';
+      currentDiscount = 0;
+      currentPromoCode = '';
+      renderOrder();
+      return;
+    }
+
+    const result = validatePromo(value);
+    const dict = i18n[currentLang];
+
+    if (result.valid) {
+      promoInput.classList.remove('invalid');
+      promoInput.classList.add('valid');
+      promoStatus.textContent = dict.promo_valid;
+      promoStatus.className = 'absolute right-4 top-1/2 -translate-y-1/2 text-xs font-mono text-green-400';
+      currentDiscount = result.discount;
+      currentPromoCode = result.code;
+    } else if (value.length >= 8) {
+      promoInput.classList.remove('valid');
+      promoInput.classList.add('invalid');
+      promoStatus.textContent = dict.promo_invalid;
+      promoStatus.className = 'absolute right-4 top-1/2 -translate-y-1/2 text-xs font-mono text-red-400';
+      currentDiscount = 0;
+      currentPromoCode = '';
+    } else {
+      promoInput.classList.remove('valid', 'invalid');
+      promoStatus.textContent = '';
+      currentDiscount = 0;
+      currentPromoCode = '';
+    }
+    renderOrder();
+  });
+
+  // -------- SUBMIT --------
+  document.getElementById('checkoutForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const link = funpayLinks[tier]?.[period];
+    if (!link) return;
+
+    // Передаём промокод и валюту параметрами URL, чтобы продавец видел их на FunPay при ручной обработке.
+    // (FunPay сам по себе их не интерпретирует, но открытая ссылка в логах нашей системы — повод привязать продажу к рефереру.)
+    const trackedLink = currentPromoCode
+      ? `${link}#promo=${encodeURIComponent(currentPromoCode)}&cur=${currentCurrency}`
+      : `${link}#cur=${currentCurrency}`;
+
+    window.open(trackedLink, '_blank', 'noopener,noreferrer');
+  });
+
+  // -------- INIT --------
+  applyI18n();
+  document.querySelectorAll('#langSwitch button').forEach(b => b.classList.toggle('active', b.dataset.lang === currentLang));
+  document.querySelectorAll('#currencySwitch button').forEach(b => b.classList.toggle('active', b.dataset.currency === currentCurrency));
+  renderOrder();
+</script>
+
+<!-- Курсор -->
+<script>
+  // Кастомный курсор отключён по запросу пользователя
+</script>
+
+<!-- WebGL фон -->
+<script>
+(function() {
+  const canvas = document.getElementById('webglBg');
+  const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true });
+  if (!gl) return;
+  const vert = `attribute vec2 a_pos; void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }`;
+  const frag = `
+    precision highp float;
+    uniform float u_time; uniform vec2 u_res; uniform vec2 u_mouse;
+    vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+    vec2 mod289(vec2 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+    vec3 permute(vec3 x) { return mod289(((x*34.0)+1.0)*x); }
+    float snoise(vec2 v) {
+      const vec4 C = vec4(0.211324865405187, 0.366025403784439, -0.577350269189626, 0.024390243902439);
+      vec2 i  = floor(v + dot(v, C.yy));
+      vec2 x0 = v -   i + dot(i, C.xx);
+      vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+      vec4 x12 = x0.xyxy + C.xxzz; x12.xy -= i1;
+      i = mod289(i);
+      vec3 p = permute(permute(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0));
+      vec3 m = max(0.5 - vec3(dot(x0,x0), dot(x12.xy,x12.xy), dot(x12.zw,x12.zw)), 0.0);
+      m = m*m; m = m*m;
+      vec3 x = 2.0 * fract(p * C.www) - 1.0;
+      vec3 h = abs(x) - 0.5;
+      vec3 ox = floor(x + 0.5);
+      vec3 a0 = x - ox;
+      m *= 1.79284291400159 - 0.85373472095314 * (a0*a0 + h*h);
+      vec3 g;
+      g.x  = a0.x  * x0.x  + h.x  * x0.y;
+      g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+      return 130.0 * dot(m, g);
+    }
+    void main() {
+      vec2 uv = gl_FragCoord.xy / u_res;
+      vec2 p = uv - 0.5;
+      p.x *= u_res.x / u_res.y;
+      float t = u_time * 0.08;
+      vec2 mouseNorm = (u_mouse / u_res) - 0.5;
+      mouseNorm.x *= u_res.x / u_res.y;
+      mouseNorm.y = -mouseNorm.y;
+      float mouseDist = length(p - mouseNorm);
+      float mouseInfluence = smoothstep(0.5, 0.0, mouseDist) * 0.4;
+      float n1 = snoise(p * 1.5 + vec2(t, t * 0.7));
+      float n2 = snoise(p * 3.0 - vec2(t * 0.8, t * 0.5)) * 0.5;
+      float n3 = snoise(p * 6.0 + vec2(t * 0.5, -t)) * 0.25;
+      float n = n1 + n2 + n3 + mouseInfluence;
+      n = n * 0.5 + 0.5;
+      vec3 c1 = vec3(0.024, 0.012, 0.055);
+      vec3 c2 = vec3(0.165, 0.067, 0.325);
+      vec3 c3 = vec3(0.635, 0.149, 0.686);
+      vec3 c4 = vec3(0.851, 0.275, 0.937);
+      vec3 col = mix(c1, c2, smoothstep(0.0, 0.4, n));
+      col = mix(col, c3, smoothstep(0.4, 0.7, n) * 0.6);
+      col = mix(col, c4, smoothstep(0.7, 1.0, n) * 0.3);
+      col *= 0.55;
+      float vig = 1.0 - length(uv - 0.5) * 0.8;
+      col *= vig;
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `;
+  function compile(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
+  const vs = compile(gl.VERTEX_SHADER, vert);
+  const fs = compile(gl.FRAGMENT_SHADER, frag);
+  const prog = gl.createProgram();
+  gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog); gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'a_pos');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const uTime = gl.getUniformLocation(prog, 'u_time');
+  const uRes = gl.getUniformLocation(prog, 'u_res');
+  const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+  let mouse = { x: 0, y: 0 }, targetMouse = { x: 0, y: 0 };
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio, 2);
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(uRes, canvas.width, canvas.height);
+  }
+  resize(); window.addEventListener('resize', resize);
+  window.addEventListener('mousemove', (e) => {
+    const dpr = Math.min(window.devicePixelRatio, 2);
+    targetMouse.x = e.clientX * dpr;
+    targetMouse.y = e.clientY * dpr;
+  });
+  const start = performance.now();
+  function render() {
+    mouse.x += (targetMouse.x - mouse.x) * 0.05;
+    mouse.y += (targetMouse.y - mouse.y) * 0.05;
+    gl.uniform1f(uTime, (performance.now() - start) / 1000);
+    gl.uniform2f(uMouse, mouse.x, mouse.y);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    requestAnimationFrame(render);
+  }
+  render();
+})();
+</script>
+
+</body>
+</html>
